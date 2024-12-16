@@ -9,10 +9,13 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@layerzerolabs/solidity-examples": "^0.0.13",
     "@nomicfoundation/hardhat-ethers": "^3.0.8",
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
     "@openzeppelin/contracts": "^5.1.0",
+    "@openzeppelin/contracts-upgradeable": "^5.1.0",
     "@openzeppelin/hardhat-upgrades": "^3.7.0",
+    "@uniswap/v3-periphery": "^1.4.4",
     "ethers": "^6.13.4",
     "hardhat": "^2.22.17"
   }
