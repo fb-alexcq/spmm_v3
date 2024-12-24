@@ -10,7 +10,7 @@ const config: HardhatUserConfig = {
     },
   },
   solidity: {
-    version: "0.8.18",
+    version: "0.8.22",
     settings: {
       optimizer: {
         enabled: true,
