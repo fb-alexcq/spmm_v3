@@ -553,6 +553,11 @@
   resolved "https://registry.yarnpkg.com/@layerzerolabs/lz-evm-messagelib-v2/-/lz-evm-messagelib-v2-2.0.11.tgz#8437a2a30e9794c56393d83b3f9d2671aadf2648"
   integrity sha512-i6nZvzxzH+3bMzGRxIzf6fFXTzxQIZ1vyduAoFTy3U2zK9xZUHunKFfpC+vqCY1goNzjBquX4VnClWMWlc5ZIA==
 
+"@layerzerolabs/lz-evm-messagelib-v2@^3.0.36":
+  version "3.0.36"
+  resolved "https://registry.yarnpkg.com/@layerzerolabs/lz-evm-messagelib-v2/-/lz-evm-messagelib-v2-3.0.36.tgz#d1be4f486afb104ab394a3fbee661b39e1de9119"
+  integrity sha512-qXTTEToviq95L8GDI/YCT7kUbGsls1QOJfoJZX+zLDyPfZ6W4fjs1vci3TmGtrK1XbS0iJ00F+4XlnqBiFLvIQ==
+
 "@layerzerolabs/lz-evm-oapp-v2@^3.0.36":
   version "3.0.36"
   resolved "https://registry.yarnpkg.com/@layerzerolabs/lz-evm-oapp-v2/-/lz-evm-oapp-v2-3.0.36.tgz#e5e720cc9bd24327d8ea145f4628fb829fe9c14b"
