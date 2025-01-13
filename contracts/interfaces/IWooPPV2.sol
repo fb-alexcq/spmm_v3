@@ -10,11 +10,10 @@ pragma solidity ^0.8.0;
 ░░╚██╔╝░╚██╔╝░╚█████╔╝╚█████╔╝░░░░░░██║░░░░░██║
 ░░░╚═╝░░░╚═╝░░░╚════╝░░╚════╝░░░░░░░╚═╝░░░░░╚═╝
 
-*
 * MIT License
 * ===========
 *
-* Copyright (c) 2020 WooTrade
+* Copyright (c) 2024 WOOFi
 *
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
@@ -31,11 +30,13 @@ pragma solidity ^0.8.0;
 * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+
 */
 
-/// @title Woo private pool for swap.
-/// @notice Use this contract to directly interfact with woo's synthetic proactive
+/// @title WOOFi private pool for swap.
+/// @notice Use this contract to directly interfact with WOOFi's synthetic proactive
 ///         marketing making pool.
 /// @author woo.network
 interface IWooPPV2 {

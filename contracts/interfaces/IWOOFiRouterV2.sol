@@ -10,11 +10,10 @@ pragma solidity ^0.8.0;
 ░░╚██╔╝░╚██╔╝░╚█████╔╝╚█████╔╝░░░░░░██║░░░░░██║
 ░░░╚═╝░░░╚═╝░░░╚════╝░░╚════╝░░░░░░░╚═╝░░░░░╚═╝
 
-*
 * MIT License
 * ===========
 *
-* Copyright (c) 2020 WooTrade
+* Copyright (c) 2024 WOOFi
 *
 * Permission is hereby granted, free of charge, to any person obtaining a copy
 * of this software and associated documentation files (the "Software"), to deal
@@ -31,14 +30,16 @@ pragma solidity ^0.8.0;
 * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+
 */
 
 import "../interfaces/IWooPPV2.sol";
 
-/// @title Woo router interface (version 2)
-/// @notice functions to interface with WooFi swap
-interface IWooRouterV2 {
+/// @title WOOFi router interface (version 2)
+/// @notice functions to interface with WOOFi swap
+interface IWOOFiRouterV2 {
     /* ----- Type declarations ----- */
 
     enum SwapType {
