@@ -624,6 +624,11 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
         woofiRouter = IWOOFiRouterV2(_woofiRouter);
     }
 
+    function setSgInfo(address _sgInfo) external onlyOwner {
+        require(_sgInfo != address(0), "WOOFiCrossRouterV5: !_sgInfo");
+        sgInfo = ISgInfoV2(_sgInfo);
+    }
+
     function setBridgeSlippage(uint256 _bridgeSlippage) external onlyOwner {
         require(_bridgeSlippage <= BRIDGE_SLIPPAGE_BASE, "WOOFiCrossRouterV5: !_bridgeSlippage");
         bridgeSlippage = _bridgeSlippage;

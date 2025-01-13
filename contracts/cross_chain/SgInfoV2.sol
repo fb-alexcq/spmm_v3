@@ -130,8 +130,13 @@ contract SgInfoV2 is ISgInfoV2, OwnableUpgradeable {
         stargates[30181][0xcDA86A272531e8640cD7F1a92c01839911B90bb0] = 0xF7628d84a2BbD9bb9c8E686AC95BB5d55169F3F1; // mETH
     }
 
+    function setSgEidLocal(uint32 _eid) external onlyOwner {
+        sgEidLocal = _eid;
+    }
+
     function setEndpoint(
-        uint32 _eid, address _endpoint
+        uint32 _eid,
+        address _endpoint
     ) external onlyOwner {
         endpoints[_eid] = _endpoint;
     }
@@ -142,9 +147,5 @@ contract SgInfoV2 is ISgInfoV2, OwnableUpgradeable {
         address _stargate
     ) external onlyOwner {
         stargates[_eid][_token] = _stargate;
-    }
-
-    function setSgEidLocal(uint32 _eid) external onlyOwner {
-        sgEidLocal = _eid;
     }
 }
