@@ -357,6 +357,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                 to,
                 ETH_PLACEHOLDER,
                 bridgedAmount,
+                0,
                 toToken,
                 ETH_PLACEHOLDER,
                 minToAmount,
@@ -378,6 +379,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                 to,
                 ETH_PLACEHOLDER,
                 bridgedAmount,
+                0,
                 toToken,
                 weth,
                 minToAmount,
@@ -390,8 +392,8 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
 
         // Now have to swap ETH to `toToken`
         if (dstExtSwapInfo.swapRouter != address(0)) {
+            uint256 swapAmount = dstExtSwapInfo.swapAmount;
             uint256 fee = (bridgedAmount * dstExternalFeeRate) / FEE_BASE;
-            uint256 swapAmount = bridgedAmount - fee;
             try
                 woofiRouter.externalSwap{value: swapAmount}(
                     dstExtSwapInfo.swapRouter,
@@ -410,6 +412,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                     msgSender,
                     to,
                     ETH_PLACEHOLDER,
+                    bridgedAmount,
                     swapAmount,
                     toToken,
                     toToken,
@@ -427,6 +430,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                     to,
                     ETH_PLACEHOLDER,
                     bridgedAmount,
+                    swapAmount,
                     toToken,
                     ETH_PLACEHOLDER,
                     minToAmount,
@@ -453,6 +457,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                     to,
                     ETH_PLACEHOLDER,
                     bridgedAmount,
+                    bridgedAmount,
                     toToken,
                     toToken,
                     minToAmount,
@@ -468,6 +473,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                     msgSender,
                     to,
                     ETH_PLACEHOLDER,
+                    bridgedAmount,
                     bridgedAmount,
                     toToken,
                     ETH_PLACEHOLDER,
@@ -501,6 +507,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                 to,
                 bridgedToken,
                 bridgedAmount,
+                0,
                 toToken,
                 toToken,
                 minToAmount,
@@ -510,8 +517,8 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
             );
         } else {
             if (dstExtSwapInfo.swapRouter != address(0)) {
+                uint256 swapAmount = dstExtSwapInfo.swapAmount;
                 uint256 fee = (bridgedAmount * dstExternalFeeRate) / FEE_BASE;
-                uint256 swapAmount = bridgedAmount - fee;
                 TransferHelper.safeApprove(bridgedToken, address(woofiRouter), swapAmount);
                 try
                     woofiRouter.externalSwap(
@@ -531,6 +538,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                         msgSender,
                         to,
                         bridgedToken,
+                        bridgedAmount,
                         swapAmount,
                         toToken,
                         toToken,
@@ -549,6 +557,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                         to,
                         bridgedToken,
                         bridgedAmount,
+                        swapAmount,
                         toToken,
                         bridgedToken,
                         minToAmount,
@@ -576,6 +585,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                         to,
                         bridgedToken,
                         bridgedAmount,
+                        bridgedAmount,
                         toToken,
                         toToken,
                         minToAmount,
@@ -592,6 +602,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
                         msgSender,
                         to,
                         bridgedToken,
+                        bridgedAmount,
                         bridgedAmount,
                         toToken,
                         bridgedToken,

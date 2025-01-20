@@ -63,6 +63,7 @@ interface IWOOFiCrossRouterV5 {
 
     struct DstExtSwapInfo {
         address swapRouter;
+        uint256 swapAmount;
         bytes data;
     }
 
@@ -89,6 +90,7 @@ interface IWOOFiCrossRouterV5 {
         address indexed to,
         address bridgedToken,
         uint256 bridgedAmount,
+        uint256 swapAmount,
         address toToken,
         address realToToken,
         uint256 minToAmount,
