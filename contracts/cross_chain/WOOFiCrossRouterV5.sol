@@ -393,6 +393,8 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
         // Now have to swap ETH to `toToken`
         if (dstExtSwapInfo.swapRouter != address(0)) {
             uint256 swapAmount = dstExtSwapInfo.swapAmount;
+            require(swapAmount <= bridgedAmount, "WOOFiCrossRouterV5: !swapAmount");
+            // NOTE: fee is intended calculating based on bridgedAmount
             uint256 fee = (bridgedAmount * dstExternalFeeRate) / FEE_BASE;
             try
                 woofiRouter.externalSwap{value: swapAmount}(
@@ -518,6 +520,8 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
         } else {
             if (dstExtSwapInfo.swapRouter != address(0)) {
                 uint256 swapAmount = dstExtSwapInfo.swapAmount;
+                require(swapAmount <= bridgedAmount, "WOOFiCrossRouterV5: !swapAmount");
+                // NOTE: fee is intended calculating based on bridgedAmount
                 uint256 fee = (bridgedAmount * dstExternalFeeRate) / FEE_BASE;
                 TransferHelper.safeApprove(bridgedToken, address(woofiRouter), swapAmount);
                 try
