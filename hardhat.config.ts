@@ -1,6 +1,7 @@
-import { HardhatUserConfig } from "hardhat/config";
+import "@nomicfoundation/hardhat-foundry";
 import "@nomicfoundation/hardhat-toolbox";
 import "@openzeppelin/hardhat-upgrades";
+import { HardhatUserConfig } from "hardhat/config";
 import "dotenv/config";
 
 const accounts = process.env.DEPLOYER_PK !== undefined ? [process.env.DEPLOYER_PK] : [];
