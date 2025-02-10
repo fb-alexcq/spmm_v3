@@ -65,6 +65,7 @@ const config: HardhatUserConfig = {
       base: process.env.BASESCAN_API_KEY !== undefined ? process.env.BASESCAN_API_KEY : "",
       mantle: process.env.MANTLESCAN_API_KEY !== undefined ? process.env.MANTLESCAN_API_KEY : "",
       sonic: process.env.SONICSCAN_API_KEY !== undefined ? process.env.SONICSCAN_API_KEY : "",
+      sepolia: process.env.ETHERSCAN_API_KEY !== undefined ? process.env.ETHERSCAN_API_KEY : "",
     },
     customChains: [
       {
