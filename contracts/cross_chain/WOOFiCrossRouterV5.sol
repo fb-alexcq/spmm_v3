@@ -393,7 +393,26 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
         // Now have to swap ETH to `toToken`
         if (dstExtSwapInfo.swapRouter != address(0)) {
             uint256 swapAmount = dstExtSwapInfo.swapAmount;
-            require(swapAmount <= bridgedAmount, "WOOFiCrossRouterV5: !swapAmount");
+            // swapAmount more than bridged amount, just send over the bridged token.
+            if (swapAmount > bridgedAmount) {
+                TransferHelper.safeTransferETH(to, bridgedAmount);
+                emit WOOFiCrossSwapOnDstChain(
+                    srcEid,
+                    guid,
+                    msgSender,
+                    to,
+                    ETH_PLACEHOLDER,
+                    bridgedAmount,
+                    swapAmount,
+                    toToken,
+                    ETH_PLACEHOLDER,
+                    minToAmount,
+                    bridgedAmount,
+                    dstExtSwapInfo.swapRouter == address(0) ? 0 : 1,
+                    0
+                );
+                return;
+            }
             // NOTE: fee is intended calculating based on bridgedAmount
             uint256 fee = (bridgedAmount * dstExternalFeeRate) / FEE_BASE;
             try
@@ -520,7 +539,26 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
         } else {
             if (dstExtSwapInfo.swapRouter != address(0)) {
                 uint256 swapAmount = dstExtSwapInfo.swapAmount;
-                require(swapAmount <= bridgedAmount, "WOOFiCrossRouterV5: !swapAmount");
+                // swapAmount more than bridged amount, just send over the bridged token.
+                if (swapAmount > bridgedAmount) {
+                    TransferHelper.safeTransfer(bridgedToken, to, bridgedAmount);
+                    emit WOOFiCrossSwapOnDstChain(
+                        srcEid,
+                        guid,
+                        msgSender,
+                        to,
+                        bridgedToken,
+                        bridgedAmount,
+                        swapAmount,
+                        toToken,
+                        bridgedToken,
+                        minToAmount,
+                        bridgedAmount,
+                        dstExtSwapInfo.swapRouter == address(0) ? 0 : 1,
+                        0
+                    );
+                    return;
+                }
                 // NOTE: fee is intended calculating based on bridgedAmount
                 uint256 fee = (bridgedAmount * dstExternalFeeRate) / FEE_BASE;
                 TransferHelper.safeApprove(bridgedToken, address(woofiRouter), swapAmount);
