@@ -123,7 +123,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         address _quoteToken,
         address _wooracle,
         address _feeAddr
-    ) external onlyOwner {
+    ) external initializer {
         __Ownable_init(_owner);
         __Pausable_init();
         __ReentrancyGuard_init();
