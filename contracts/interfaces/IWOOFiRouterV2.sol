@@ -35,7 +35,7 @@ pragma solidity ^0.8.0;
 
 */
 
-import "../interfaces/IWooPPV2.sol";
+import "../interfaces/spmm/IWooPPV2.sol";
 
 /// @title WOOFi router interface (version 2)
 /// @notice functions to interface with WOOFi swap
