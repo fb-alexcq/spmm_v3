@@ -118,6 +118,9 @@ const config: HardhatUserConfig = {
         runs: 100000,
       },
       viaIR: true,
+      debug: {
+        revertStrings: "strip",
+      },
     },
   },
   sourcify: {

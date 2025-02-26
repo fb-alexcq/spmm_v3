@@ -64,6 +64,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         uint16 feeRate; // 1 in 100000; 10 = 1bp = 0.01%; max = 65535
         uint128 maxGamma; // max range of `balance * k`
         uint128 maxNotionalSwap; // max volume per swap
+        uint192 capBal; // maximum balance cap in token amount
     }
 
     /* ----- State variables ----- */
@@ -156,6 +157,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         address toToken,
         uint256 fromAmount
     ) external view override returns (uint256 toAmount) {
+        require(balance(fromToken) + fromAmount <= tokenInfos[fromToken].capBal, "WooPPV2: CAP_EXCEEDS");
         if (fromToken == quoteToken) {
             toAmount = _tryQuerySellQuote(toToken, fromAmount);
         } else if (toToken == quoteToken) {
@@ -243,15 +245,21 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         tokenInfos[token].maxNotionalSwap = maxNotionalSwap;
     }
 
+    function setCapBal(address token, uint192 capBal) external onlyAdmin {
+        tokenInfos[token].capBal = capBal;
+    }
+
     function setTokenInfo(
         address token,
         uint16 _feeRate,
         uint128 _maxGamma,
-        uint128 _maxNotionalSwap
+        uint128 _maxNotionalSwap,
+        uint192 _capBal
     ) external onlyAdmin {
         tokenInfos[token].feeRate = _feeRate;
         tokenInfos[token].maxGamma = _maxGamma;
         tokenInfos[token].maxNotionalSwap = _maxNotionalSwap;
+        tokenInfos[token].capBal = _capBal;
     }
 
     function pause() external onlyAdminOrPauseRole {
@@ -452,6 +460,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         require(to != address(0), "WooPPV2: !to");
         require(baseToken != quoteToken, "WooPPV2: baseToken==quoteToken");
 
+        require(balance(baseToken) <= tokenInfos[baseToken].capBal, "WooPPV2: CAP_EXCEEDS");
         require(balance(baseToken) - tokenInfos[baseToken].reserve >= baseAmount, "WooPPV2: !BASE");
 
         {
@@ -499,6 +508,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         require(to != address(0), "WooPPV2: !to");
         require(baseToken != quoteToken, "WooPPV2: baseToken==quoteToken");
 
+        require(balance(quoteToken) <= tokenInfos[quoteToken].capBal, "WooPPV2: CAP_EXCEEDS");
         require(balance(quoteToken) - tokenInfos[quoteToken].reserve >= quoteAmount, "WooPPV2: !QUOTE");
 
         uint256 swapFee = (quoteAmount * tokenInfos[baseToken].feeRate) / 1e5;
@@ -547,6 +557,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         require(baseToken1 != baseToken2, "WooPPV2: base1==base2");
         require(to != address(0), "WooPPV2: !to");
 
+        require(balance(baseToken1) <= tokenInfos[baseToken1].capBal, "WooPPV2: CAP_EXCEEDS");
         require(balance(baseToken1) - tokenInfos[baseToken1].reserve >= base1Amount, "WooPPV2: !BASE1_BALANCE");
 
         IWooracleV2_2.State memory state1 = IWooracleV2_2(wooracle).state(baseToken1);
