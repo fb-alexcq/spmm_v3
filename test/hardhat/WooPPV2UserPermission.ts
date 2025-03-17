@@ -8,8 +8,7 @@ describe("WooPPV2UserPermission", function () {
   async function deployWooPPV2Fixture() {
     const [owner, admin, gasSetter, pauser, fakeQuoteToken, fakeWooracle, fakeFeeRecipient, fakeLendManager] = await hre.ethers.getSigners();
 
-      const WooPPV2 = await hre.ethers.getContractFactory("WooPPV2");
-    //   const questTokenRewardManager = await QuestTokenRewardManager.deploy(owner);
+    const WooPPV2 = await hre.ethers.getContractFactory("WooPPV2");
     const wooppv2 = await upgrades.deployProxy(WooPPV2, [owner.address, fakeQuoteToken.address, fakeWooracle.address, fakeFeeRecipient.address]);
     await wooppv2.waitForDeployment();
     console.log("WooPPV2 Proxy:", await wooppv2.getAddress());
@@ -197,5 +196,4 @@ describe("WooPPV2UserPermission", function () {
       expect(await wooppv2.paused()).to.eq(true);
     });
   });
-  
 });
