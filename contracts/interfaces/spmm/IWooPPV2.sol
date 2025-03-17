@@ -45,8 +45,7 @@ interface IWooPPV2 {
     event Deposit(address indexed token, address indexed sender, uint256 amount);
     event Withdraw(address indexed token, address indexed receiver, uint256 amount);
     event Migrate(address indexed token, address indexed receiver, uint256 amount);
-    event AdminUpdated(address indexed addr, bool flag);
-    event PauseRoleUpdated(address indexed addr, bool flag);
+    event UserPermissionUpdated(address indexed user, bool flagAdmin, bool flagGasSetter, bool flagPauser);
     event FeeAddrUpdated(address indexed newFeeAddr);
     event WooracleUpdated(address indexed newWooracle);
     event WooSwap(

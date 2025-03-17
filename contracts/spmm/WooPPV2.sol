@@ -67,6 +67,12 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         uint192 capBal; // maximum balance cap in token amount
     }
 
+    struct UserPermission {
+        bool isAdmin;
+        bool isGasSetter;
+        bool isPauser;
+    }
+
     /* ----- State variables ----- */
     address constant ETH_PLACEHOLDER_ADDR = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
 
@@ -74,14 +80,8 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
 
     uint256 public maxGasPrice;
 
-    // wallet address --> is admin
-    mapping(address => bool) public isAdmin;
-
-    // wallet address --> is pause role
-    mapping(address => bool) public isPauseRole;
-
-    // wallet address --> is MAX gas setter
-    mapping(address => bool) public isGasSetter;
+    // user address -> permission list
+    mapping(address => UserPermission) public userPermissions;
 
     // token address --> fee rate
     mapping(address => TokenInfo) public tokenInfos;
@@ -98,17 +98,31 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
     /* ----- Modifiers ----- */
 
     modifier onlyAdmin() {
-        require(msg.sender == owner() || isAdmin[msg.sender], "WooPPV2: !admin");
-        _;
-    }
-
-    modifier onlyAdminOrPauseRole() {
-        require(msg.sender == owner() || isAdmin[msg.sender] || isPauseRole[msg.sender], "WooPPV2: !isPauseRole");
+        require(
+            msg.sender == owner() ||
+            userPermissions[msg.sender].isAdmin,
+            "WooPPV2: !admin"
+        );
         _;
     }
 
     modifier onlyGasSetter() {
-        require(msg.sender == owner() || isAdmin[msg.sender] || isGasSetter[msg.sender], "WooPPV2: !gasSetter");
+        require(
+            msg.sender == owner() ||
+            userPermissions[msg.sender].isAdmin ||
+            userPermissions[msg.sender].isGasSetter,
+            "WooPPV2: !gasSetter"
+        );
+        _;
+    }
+
+    modifier onlyPauser() {
+        require(
+            msg.sender == owner() ||
+            userPermissions[msg.sender].isAdmin ||
+            userPermissions[msg.sender].isPauser,
+            "WooPPV2: !isPauser"
+        );
         _;
     }
 
@@ -262,7 +276,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         tokenInfos[token].capBal = _capBal;
     }
 
-    function pause() external onlyAdminOrPauseRole {
+    function pause() external onlyPauser {
         super._pause();
     }
 
@@ -270,19 +284,17 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         super._unpause();
     }
 
-    function setAdmin(address addr, bool flag) external onlyAdmin {
-        require(addr != address(0), "WooPPV2: !admin");
-        isAdmin[addr] = flag;
-        emit AdminUpdated(addr, flag);
-    }
+    function setUserPermission(
+        address user,
+        bool flagAdmin,
+        bool flagGasSetter,
+        bool flagPauser
+    ) external onlyAdmin {
+        userPermissions[user].isAdmin = flagAdmin;
+        userPermissions[user].isGasSetter = flagGasSetter;
+        userPermissions[user].isPauser = flagPauser;
 
-    function setGasSetter(address addr, bool flag) external onlyAdmin {
-        isGasSetter[addr] = flag;
-    }
-
-    function setPauseRole(address addr, bool flag) external onlyAdmin {
-        isPauseRole[addr] = flag;
-        emit PauseRoleUpdated(addr, flag);
+        emit UserPermissionUpdated(user, flagAdmin, flagGasSetter, flagPauser);
     }
 
     function setMaxGasPrice(uint256 _maxGasPrice) external onlyGasSetter {
@@ -369,8 +381,6 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
 
     function setLendManager(IWooLendingManager _lendManager) external onlyOwner {
         lendManagers[_lendManager.want()] = _lendManager;
-        isAdmin[address(_lendManager)] = true;
-        emit AdminUpdated(address(_lendManager), true);
     }
 
     function migrateToNewPool(address token, address newPool) external onlyOwner {
