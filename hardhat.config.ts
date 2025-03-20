@@ -13,23 +13,23 @@ const config: HardhatUserConfig = {
       accounts: accounts,
     },
     avalanche: {
-      url: "https://rpc.ankr.com/avalanche",
+      url: "https://api.avax.network/ext/bc/C/rpc",
       accounts: accounts,
     },
     polygon: {
-      url: "https://rpc.ankr.com/polygon",
+      url: "https://polygon.llamarpc.com",
       accounts: accounts,
     },
     arbitrum: {
-      url: "https://rpc.ankr.com/arbitrum",
+      url: "https://arbitrum.llamarpc.com",
       accounts: accounts,
     },
     optimism: {
-      url: "https://rpc.ankr.com/optimism",
+      url: "https://optimism.llamarpc.com",
       accounts: accounts,
     },
     ethereum: {
-      url: "https://rpc.ankr.com/eth",
+      url: "https://eth.llamarpc.com",
       accounts: accounts,
     },
     linea: {
@@ -48,8 +48,12 @@ const config: HardhatUserConfig = {
       url: "https://rpc.soniclabs.com",
       accounts: accounts,
     },
+    berachain: {
+      url: "https://rpc.berachain.com",
+      accounts: accounts,
+    },
     sepolia: {
-      url: "https://rpc.ankr.com/eth_sepolia",
+      url: "https://ethereum-sepolia-rpc.publicnode.com",
       accounts: accounts,
     },
   },
@@ -65,6 +69,7 @@ const config: HardhatUserConfig = {
       base: process.env.BASESCAN_API_KEY !== undefined ? process.env.BASESCAN_API_KEY : "",
       mantle: process.env.MANTLESCAN_API_KEY !== undefined ? process.env.MANTLESCAN_API_KEY : "",
       sonic: process.env.SONICSCAN_API_KEY !== undefined ? process.env.SONICSCAN_API_KEY : "",
+      berachain: process.env.BERASCAN_API_KEY !== undefined ? process.env.BERASCAN_API_KEY : "",
       sepolia: process.env.ETHERSCAN_API_KEY !== undefined ? process.env.ETHERSCAN_API_KEY : "",
     },
     customChains: [
@@ -82,7 +87,7 @@ const config: HardhatUserConfig = {
         urls: {
           apiURL: "https://api.lineascan.build/api",
           browserURL: "https://lineascan.build",
-        }
+        },
       },
       {
         network: "base",
@@ -106,7 +111,15 @@ const config: HardhatUserConfig = {
         urls: {
           apiURL: "https://api.sonicscan.org/api",
           browserURL: "https://www.sonicscan.org",
-        }
+        },
+      },
+      {
+        network: "berachain",
+        chainId: 80094,
+        urls: {
+          apiURL: "https://api.berascan.com/api",
+          browserURL: "https://berascan.com",
+        },
       },
     ],
   },
