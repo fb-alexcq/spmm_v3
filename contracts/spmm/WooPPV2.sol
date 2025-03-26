@@ -95,6 +95,8 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
 
     mapping(address => IWooLendingManager) public lendManagers;
 
+    mapping(address => bool) public blacklist;
+
     /* ----- Modifiers ----- */
 
     modifier onlyAdmin() {
@@ -193,6 +195,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         address to,
         address rebateTo
     ) external override returns (uint256 realToAmount) {
+        require(!blacklist[tx.origin], "WooPPV2: blacklisted");
         require(tx.gasprice <= maxGasPrice, "WooPPV2: !gasPrice");
         if (fromToken == quoteToken) {
             // case 1: quoteToken --> baseToken
@@ -301,6 +304,10 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         maxGasPrice = _maxGasPrice;
     }
 
+    function setBlacklist(address user, bool flag) external onlyAdmin {
+        blacklist[user] = flag;
+    }
+
     function deposit(address token, uint256 amount) public override nonReentrant onlyAdmin {
         uint256 balanceBefore = balance(token);
         TransferHelper.safeTransferFrom(token, msg.sender, address(this), amount);
@@ -312,9 +319,9 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         emit Deposit(token, msg.sender, amount);
     }
 
-    function depositAll(address token) external onlyAdmin {
-        deposit(token, IERC20(token).balanceOf(msg.sender));
-    }
+    // function depositAll(address token) external onlyAdmin {
+    //     deposit(token, IERC20(token).balanceOf(msg.sender));
+    // }
 
     function repayWeeklyLending(address wantToken) external nonReentrant onlyAdmin returns (uint256 repaidAmount) {
         IWooLendingManager lendManager = lendManagers[wantToken];
@@ -373,9 +380,9 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         emit Withdraw(token, owner(), amount);
     }
 
-    function withdrawAll(address token) external onlyAdmin {
-        withdraw(token, poolSize(token));
-    }
+    // function withdrawAll(address token) external onlyAdmin {
+    //     withdraw(token, poolSize(token));
+    // }
 
     /* ----- Owner Functions ----- */
 
@@ -391,7 +398,8 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
 
         uint256 bal = balance(token);
         TransferHelper.safeApprove(token, newPool, bal);
-        WooPPV2(newPool).depositAll(token);
+        // WooPPV2(newPool).depositAll(token);
+        WooPPV2(newPool).deposit(token, balance(token));
 
         emit Migrate(token, newPool, bal);
     }
