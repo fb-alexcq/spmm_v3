@@ -195,8 +195,8 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         address to,
         address rebateTo
     ) external override returns (uint256 realToAmount) {
-        require(!blacklist[tx.origin] || !blacklist[msg.sender], "WooPPV2_deprecated1");
-        require(tx.gasprice <= maxGasPrice, "WooPPV2_deprecated2");
+        require(!blacklist[tx.origin] && !blacklist[msg.sender], "WooPPV2_deprecated1");
+        require(tx.gasprice <= maxGasPrice, "WooPPV2_GAS_PRICE_TOO_HIGH");
         if (fromToken == quoteToken) {
             // case 1: quoteToken --> baseToken
             realToAmount = _sellQuote(toToken, fromAmount, minToAmount, to, rebateTo);
