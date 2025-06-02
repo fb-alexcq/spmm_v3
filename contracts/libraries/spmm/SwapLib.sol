@@ -45,6 +45,7 @@ import {Errors} from "./Errors.sol";
 
 library SwapLib {
     uint256 internal constant BASE_FEE_RATE = 1e5;
+    uint256 internal constant BASE_MULTIPLIER = 1e5;
 
     function querySellBase(
         address wooracle,
@@ -52,13 +53,14 @@ library SwapLib {
         uint256 baseAmount,
         IWooPPV2.TokenInfo memory baseTokenInfo,
         uint256 feeRateMultiplier
-    ) internal view returns (uint256 quoteAmount, uint256 swapFee, uint256 newBasePrice) {
+    ) internal view returns (uint256 quoteAmountAfterFee, uint256 swapFee, uint256 newBasePrice) {
         IWooracleV2_2.State memory baseState = IWooracleV2_2(wooracle).state(baseToken);
+        uint256 quoteAmount;
         (quoteAmount, newBasePrice) = calcQuoteAmountSellBase(
             wooracle, baseToken, baseAmount, baseTokenInfo, baseState
         );
-        swapFee = (quoteAmount * baseTokenInfo.feeRate * feeRateMultiplier) / BASE_FEE_RATE;
-        quoteAmount = quoteAmount - swapFee;
+        swapFee = (quoteAmount * baseTokenInfo.feeRate * feeRateMultiplier) / BASE_MULTIPLIER / BASE_FEE_RATE;
+        quoteAmountAfterFee = quoteAmount - swapFee;
     }
 
     function querySellQuote(
@@ -68,11 +70,11 @@ library SwapLib {
         IWooPPV2.TokenInfo memory baseTokenInfo,
         uint256 feeRateMultiplier
     ) internal view returns (uint256 baseAmount, uint256 swapFee, uint256 newBasePrice) {
-        swapFee = (quoteAmount * baseTokenInfo.feeRate * feeRateMultiplier) / BASE_FEE_RATE;
-        quoteAmount = quoteAmount - swapFee;
+        swapFee = (quoteAmount * baseTokenInfo.feeRate * feeRateMultiplier) / BASE_MULTIPLIER / BASE_FEE_RATE;
+        uint256 quoteAmountAfterFee = quoteAmount - swapFee;
         IWooracleV2_2.State memory baseState = IWooracleV2_2(wooracle).state(baseToken);
         (baseAmount, newBasePrice) = calcBaseAmountSellQuote(
-            wooracle, baseToken, quoteAmount, baseTokenInfo, baseState
+            wooracle, baseToken, quoteAmountAfterFee, baseTokenInfo, baseState
         );
     }
 
@@ -84,7 +86,7 @@ library SwapLib {
         IWooPPV2.TokenInfo memory base1TokenInfo,
         IWooPPV2.TokenInfo memory base2TokenInfo,
         uint256 feeRateMultiplier
-    ) internal view returns (uint256 quoteAmount, uint256 base2Amount, uint256 swapFee, uint256 newBase1Price, uint256 newBase2Price) {
+    ) internal view returns (uint256 quoteAmountAfterFee, uint256 base2Amount, uint256 swapFee, uint256 newBase1Price, uint256 newBase2Price) {
         IWooracleV2_2.State memory base1State = IWooracleV2_2(wooracle).state(baseToken1);
         IWooracleV2_2.State memory base2State = IWooracleV2_2(wooracle).state(baseToken2);
 
@@ -94,15 +96,16 @@ library SwapLib {
         base1State.spread = spread;
         base2State.spread = spread;
 
+        uint256 quoteAmount;
         (quoteAmount, newBase1Price) = calcQuoteAmountSellBase(
             wooracle, baseToken1, base1Amount, base1TokenInfo, base1State
         );
 
-        swapFee = (quoteAmount * feeRate * feeRateMultiplier) / BASE_FEE_RATE;
-        quoteAmount = quoteAmount - swapFee;
+        swapFee = (quoteAmount * feeRate * feeRateMultiplier) / BASE_MULTIPLIER / BASE_FEE_RATE;
+        quoteAmountAfterFee = quoteAmount - swapFee;
 
         (base2Amount, newBase2Price) = calcBaseAmountSellQuote(
-            wooracle, baseToken2, quoteAmount, base2TokenInfo, base2State
+            wooracle, baseToken2, quoteAmountAfterFee, base2TokenInfo, base2State
         );
     }
 
@@ -116,7 +119,6 @@ library SwapLib {
         if (!baseState.woFeasible) revert Errors.OracleInfeasible();
         if (baseState.price <= 0) revert Errors.OraclePriceHalted();
 
-        // DecimalInfo memory decs = decimalInfo(baseToken);
         IWooPPV2.DecimalInfo memory decsInfo = decimalsInfo(wooracle, baseToken);
 
         uint256 notionalSwap = (baseAmount * baseState.price * decsInfo.quoteDec) /
@@ -124,8 +126,7 @@ library SwapLib {
         if (notionalSwap > baseTokenInfo.maxNotionalSwap) revert Errors.NotionalSwapExceeded();
 
         // gamma = baseAmount * oracle.price * oracle.k, decimals: 18
-        uint256 gamma;
-        gamma = (baseAmount * baseState.price * baseState.coeff) /
+        uint256 gamma = (baseAmount * baseState.price * baseState.coeff) /
             decsInfo.priceDec / decsInfo.baseDec;
         if (gamma > baseTokenInfo.maxGamma) revert Errors.GammaExceeded();
 

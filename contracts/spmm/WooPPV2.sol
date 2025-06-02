@@ -233,7 +233,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
     }
 
     function setFeeRate(address token, uint16 rate) external onlyAdmin {
-        if (rate > 1e5) revert Errors.FeeRateExceeded();
+        if (rate > SwapLib.BASE_FEE_RATE) revert Errors.FeeRateExceeded();
         tokenInfos[token].feeRate = rate;
     }
 
@@ -415,35 +415,35 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         if (balance(baseToken) - tokenInfos[baseToken].reserve < baseAmount) revert Errors.InsufficientBaseToken();
 
         uint256 feeRateMultiplier = _getFeeRateMultiplier();
-        (uint256 quoteAmount, uint256 swapFee, uint256 newBasePrice) = SwapLib.querySellBase(
+        (uint256 quoteAmountAfterFee, uint256 swapFee, uint256 newBasePrice) = SwapLib.querySellBase(
             address(wooracle), baseToken, baseAmount, tokenInfos[baseToken], feeRateMultiplier
         );
         IWooracleV2_2(wooracle).postPrice(baseToken, uint128(newBasePrice));
 
-        if (quoteAmount < minQuoteAmount) revert Errors.QuoteAmountIsNotEnough();
+        if (quoteAmountAfterFee < minQuoteAmount) revert Errors.QuoteAmountIsNotEnough();
 
         unclaimedFee = unclaimedFee + swapFee;
 
         tokenInfos[baseToken].reserve = uint192(tokenInfos[baseToken].reserve + baseAmount);
-        tokenInfos[quoteToken].reserve = uint192(tokenInfos[quoteToken].reserve - quoteAmount - swapFee);
+        tokenInfos[quoteToken].reserve = uint192(tokenInfos[quoteToken].reserve - quoteAmountAfterFee - swapFee);
 
         if (to != address(this)) {
-            TransferHelper.safeTransfer(quoteToken, to, quoteAmount);
+            TransferHelper.safeTransfer(quoteToken, to, quoteAmountAfterFee);
         }
 
         emit WooSwap(
             baseToken,
             quoteToken,
             baseAmount,
-            quoteAmount,
+            quoteAmountAfterFee,
             msg.sender,
             to,
             rebateTo,
-            quoteAmount + swapFee,
+            quoteAmountAfterFee + swapFee,
             swapFee
         );
 
-        return quoteAmount;
+        return quoteAmountAfterFee;
     }
 
     function _sellQuote(
@@ -467,10 +467,11 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         IWooracleV2_2(wooracle).postPrice(baseToken, uint128(newBasePrice));
         if (baseAmount < minBaseAmount) revert Errors.BaseAmountIsNotEnough();
 
+        uint256 quoteAmountAfterFee = quoteAmount - swapFee;
         unclaimedFee = unclaimedFee + swapFee;
 
         tokenInfos[baseToken].reserve = uint192(tokenInfos[baseToken].reserve - baseAmount);
-        tokenInfos[quoteToken].reserve = uint192(tokenInfos[quoteToken].reserve + quoteAmount - swapFee);
+        tokenInfos[quoteToken].reserve = uint192(tokenInfos[quoteToken].reserve + quoteAmountAfterFee);
 
         if (to != address(this)) {
             TransferHelper.safeTransfer(baseToken, to, baseAmount);
@@ -508,7 +509,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
         if (balance(baseToken1) - tokenInfos[baseToken1].reserve < base1Amount) revert Errors.InsufficientBaseToken1();
 
         uint256 feeRateMultiplier = _getFeeRateMultiplier();
-        (uint256 quoteAmount, uint256 base2Amount, uint256 swapFee, uint256 newBase1Price, uint256 newBase2Price) = SwapLib.queryBaseToBase(
+        (uint256 quoteAmountAfterFee, uint256 base2Amount, uint256 swapFee, uint256 newBase1Price, uint256 newBase2Price) = SwapLib.queryBaseToBase(
             address(wooracle), baseToken1, baseToken2, base1Amount, tokenInfos[baseToken1], tokenInfos[baseToken2], feeRateMultiplier
         );
 
@@ -536,7 +537,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
             msg.sender,
             to,
             rebateTo,
-            quoteAmount + swapFee,
+            quoteAmountAfterFee + swapFee,
             swapFee
         );
 
@@ -545,10 +546,7 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
 
     function _getFeeRateMultiplier() private view returns (uint256) {
         uint256 feeRateMultiplier = SwapLib.maxUInt256(feeRateMultipliers[tx.origin], feeRateMultipliers[msg.sender]);
-        if (feeRateMultiplier == 0) {
-            feeRateMultiplier = 1;
-        }
         
-        return feeRateMultiplier;
+        return feeRateMultiplier > 0 ? feeRateMultiplier : SwapLib.BASE_MULTIPLIER;
     }
 }
