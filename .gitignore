@@ -5,6 +5,9 @@ node_modules
 /cache
 /artifacts
 
+/cache-zk
+/artifacts-zk
+
 # TypeChain files
 /typechain
 /typechain-types
@@ -14,8 +17,13 @@ node_modules
 /coverage.json
 
 # Hardhat Ignition default folder for deployments against a local node
-ignition/deployments/chain-31337
+ignition/deployments/*
 
 # Foundry files
 /cache_forge
 /out_forge
+
+# Openzeppelin files
+/.openzeppelin
+
+/.upgradable

@@ -2,6 +2,7 @@ import "@nomicfoundation/hardhat-foundry";
 import "@nomicfoundation/hardhat-toolbox";
 import "@openzeppelin/hardhat-upgrades";
 import { HardhatUserConfig } from "hardhat/config";
+import "hardhat-contract-sizer";
 import "dotenv/config";
 
 const accounts = process.env.DEPLOYER_PK !== undefined ? [process.env.DEPLOYER_PK] : [];
@@ -9,7 +10,7 @@ const accounts = process.env.DEPLOYER_PK !== undefined ? [process.env.DEPLOYER_P
 const config: HardhatUserConfig = {
   networks: {
     bsc: {
-      url: "https://bsc-dataseed.binance.org",
+      url: "https://bsc-dataseed1.binance.org",
       accounts: accounts,
     },
     avalanche: {
@@ -17,15 +18,15 @@ const config: HardhatUserConfig = {
       accounts: accounts,
     },
     polygon: {
-      url: "https://polygon.llamarpc.com",
+      url: "https://polygon-rpc.com",
       accounts: accounts,
     },
     arbitrum: {
-      url: "https://arbitrum.llamarpc.com",
+      url: "https://arb1.arbitrum.io/rpc",
       accounts: accounts,
     },
     optimism: {
-      url: "https://optimism.llamarpc.com",
+      url: "https://mainnet.optimism.io",
       accounts: accounts,
     },
     ethereum: {
@@ -132,6 +133,12 @@ const config: HardhatUserConfig = {
       },
       viaIR: true,
     },
+  },
+  contractSizer: {
+    alphaSort: true,
+    disambiguatePaths: false,
+    runOnCompile: true,
+    unit: "B",
   },
   sourcify: {
     enabled: false,

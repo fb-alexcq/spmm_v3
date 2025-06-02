@@ -40,6 +40,28 @@ pragma solidity ^0.8.0;
 ///         marketing making pool.
 /// @author woo.network
 interface IWooPPV2 {
+    /* ----- Structs ----- */
+
+    struct DecimalInfo {
+        uint64 priceDec; // 10 ** price_decimal
+        uint64 quoteDec; // 10 ** quote_decimal
+        uint64 baseDec; // 10 ** base_decimal
+    }
+
+    struct TokenInfo {
+        uint192 reserve; // balance reserve
+        uint16 feeRate; // 1 in 100000; 10 = 1bp = 0.01%; max = 65535
+        uint128 maxGamma; // max range of `balance * k`
+        uint128 maxNotionalSwap; // max volume per swap
+        uint192 capBal; // maximum balance cap in token amount
+    }
+
+    struct UserPermission {
+        bool isAdmin;
+        bool isGasSetter;
+        bool isPauser;
+    }
+    
     /* ----- Events ----- */
 
     event Deposit(address indexed token, address indexed sender, uint256 amount);
