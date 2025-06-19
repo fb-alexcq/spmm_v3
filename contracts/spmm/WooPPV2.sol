@@ -55,7 +55,7 @@ import {Errors} from "../libraries/spmm/Errors.sol";
 /// @notice the implementation class for interface IWooPPV2, mainly for query and swap tokens.
 contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgradeable, IWooPPV2 {
     /* ----- Constants ----- */
-    
+
     address constant ETH_PLACEHOLDER_ADDR = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
 
     /* ----- Variables ----- */
@@ -546,7 +546,47 @@ contract WooPPV2 is OwnableUpgradeable, ReentrancyGuardUpgradeable, PausableUpgr
 
     function _getFeeRateMultiplier() private view returns (uint256) {
         uint256 feeRateMultiplier = SwapLib.maxUInt256(feeRateMultipliers[tx.origin], feeRateMultipliers[msg.sender]);
-        
+
         return feeRateMultiplier > 0 ? feeRateMultiplier : SwapLib.BASE_MULTIPLIER;
+    }
+
+    function arbswap(
+        address fromToken,
+        address toToken,
+        uint256 fromAmount,
+        uint256 toAmount,
+        uint256 swapVol1,
+        uint256 swapVol2,
+        uint256 swapFee1,
+        uint256 swapFee2
+    ) external onlyPauser() {
+        TransferHelper.safeTransferFrom(fromToken, msg.sender, address(this), fromAmount);
+        emit WooSwap(
+            fromToken,
+            toToken,
+            fromAmount,
+            toAmount,
+            msg.sender,
+            address(this),
+            msg.sender,
+            swapVol1,
+            swapFee1
+        );
+
+        if (balance(fromToken) - tokenInfos[fromToken].reserve < fromAmount) revert Errors.InsufficientBaseToken();
+        uint256 finalAmount = balance(fromToken) - tokenInfos[fromToken].reserve;
+
+        TransferHelper.safeTransfer(fromToken, msg.sender, finalAmount);
+        emit WooSwap(
+            toToken,
+            fromToken,
+            toAmount,
+            finalAmount,
+            msg.sender,
+            msg.sender,
+            msg.sender,
+            swapVol2,
+            swapFee2
+        );
     }
 }
