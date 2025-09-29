@@ -49,6 +49,7 @@ import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {Currency, CurrencyLibrary} from "@uniswap/v4-core/src/types/Currency.sol";
 
 import {IV4Router} from "@uniswap/v4-periphery/src/interfaces/IV4Router.sol";
+import {ActionConstants} from "@uniswap/v4-periphery/src/libraries/ActionConstants.sol";
 import {Actions} from "@uniswap/v4-periphery/src/libraries/Actions.sol";
 
 import {AggregatorV3Interface} from "../interfaces/AggregatorV3Interface.sol";
@@ -94,7 +95,7 @@ contract BuybackSwap is Ownable {
         feeETHUSDC = 500;
         feeETHWOO = 3000;
         slippage = 50;
-        oracleTTL = 15 minutes;
+        oracleTTL = 3 hours;
 
         feeToTickSpacing[500] = 10;
         feeToTickSpacing[3000] = 60;
@@ -141,25 +142,75 @@ contract BuybackSwap is Ownable {
         address recipient
     ) internal returns (uint256 wooAmount) {
         // Store previous balance to calculate exact output
-        uint256 prevWOOBal = IERC20(WOO).balanceOf(address(this));
+        // uint256 prevWOOBal = IERC20(WOO).balanceOf(address(this));
 
         TransferHelper.safeApprove(USDC, address(permit2), usdcAmount);
         permit2.approve(USDC, address(universalRouter), uint160(usdcAmount), uint48(block.timestamp));
         // Execute USDC -> ETH swap first
-        uint256 ethAmount = _executeV4Swap(USDC, ETH, feeETHUSDC, usdcAmount, 0);
+        uint256 ethAmount = _executeV3Swap(USDC, ETH, feeETHUSDC, usdcAmount, 0);
+        // uint256 ethAmount = _executeV4Swap(USDC, ETH, feeETHUSDC, usdcAmount, 0);
         TransferHelper.safeApprove(USDC, address(permit2), 0);
 
         // Execute ETH -> WOO swap
-        _executeV4Swap(ETH, WOO, feeETHWOO, ethAmount, minWOOAmount);
+        wooAmount = _executeV4Swap(ETH, WOO, feeETHWOO, ethAmount, minWOOAmount);
 
         // Calculate actual WOO received
-        uint256 curWOOBal = IERC20(WOO).balanceOf(address(this));
-        wooAmount = curWOOBal - prevWOOBal;
+        // uint256 curWOOBal = IERC20(WOO).balanceOf(address(this));
+        // wooAmount = curWOOBal - prevWOOBal;
 
         // Transfer WOO to recipient
         if (wooAmount > 0) {
             TransferHelper.safeTransfer(WOO, recipient, wooAmount);
         }
+    }
+
+    function _executeV3Swap(
+        address tokenIn,
+        address tokenOut,
+        uint24 fee,
+        uint256 amountIn,
+        uint256 minAmountOut
+    ) internal returns (uint256 amountOut) {
+        // Store previous balance to calculate output
+        uint256 prevBal = _getTokenBalance(tokenOut);
+
+        bytes memory commands = abi.encodePacked(
+            uint8(Commands.V3_SWAP_EXACT_IN),
+            uint8(Commands.UNWRAP_WETH)
+        );
+
+        bytes[] memory inputs = new bytes[](2);
+
+        // Left WETH on UniversalRouter, then unwrap it to send back ETH in the inputs[1]
+        address recipient = ActionConstants.ADDRESS_THIS;
+
+        address _tokenOut = tokenOut == ETH ? WETH : tokenOut;
+        bytes memory path = abi.encodePacked(tokenIn, fee, _tokenOut);
+        bool payerIsUser = true;
+
+        inputs[0] = abi.encode(
+            recipient,
+            amountIn,
+            minAmountOut,
+            path,
+            payerIsUser
+        );
+
+        inputs[1] = abi.encode(
+            address(this), // The send back ETH recipient address
+            minAmountOut
+        );
+
+        uint256 attachETH = tokenIn == ETH ? amountIn : 0;
+        // Execute the swap
+        universalRouter.execute{value: attachETH}(commands, inputs, block.timestamp);
+
+        // Calculate output amount
+        uint256 curBal = _getTokenBalance(tokenOut);
+
+        amountOut = curBal - prevBal;
+
+        if (amountOut < minAmountOut) revert Errors.AmountOutInsufficient();
     }
 
     function _executeV4Swap(
