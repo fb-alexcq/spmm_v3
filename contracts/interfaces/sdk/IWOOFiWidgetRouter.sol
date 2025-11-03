@@ -72,6 +72,11 @@ interface IWOOFiWidgetRouter {
         uint32 brokerFeeShareRate
     );
 
+    event BrokerSet(address indexed broker, bool flag);
+    event BrokerFeeRateSet(address indexed broker, uint32 feeRate);
+    event BrokerFeeShareRateSet(address indexed broker, uint32 feeShareRate);
+    event AdminSet(address indexed admin, bool flag);
+
     function swap(
         address payable to,
         address broker,

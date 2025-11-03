@@ -67,6 +67,8 @@ contract WOOFiWidgetRouter is IWOOFiWidgetRouter, OwnableUpgradeable, PausableUp
 
     uint32 public brokerFeeRateCap;
 
+    mapping(address => bool) public isAdmin;
+
     mapping(address => bool) public isBroker;
 
     mapping(address => uint32) public brokerFeeRates;
@@ -103,8 +105,13 @@ contract WOOFiWidgetRouter is IWOOFiWidgetRouter, OwnableUpgradeable, PausableUp
         brokerFeeRateCap = 1e3;  // default 1%
     }
 
+    modifier onlyAdmin() {
+        if (!isAdmin[msg.sender]) revert Errors.NotAdmin();
+        _;
+    }
+
     modifier onlyBroker() {
-        if (!isBroker[msg.sender]) revert Errors.NotWhitelisted();
+        if (!isBroker[msg.sender]) revert Errors.NotBroker();
         _;
     }
 
@@ -274,27 +281,7 @@ contract WOOFiWidgetRouter is IWOOFiWidgetRouter, OwnableUpgradeable, PausableUp
         feeOfBroker = fee - feeOfOwner;
     }
 
-    /* ----- Whitelisted Functions ----- */
-
-    function setBrokerFeeRate(uint32 _brokerFeeRate) external whenNotPaused nonReentrant onlyBroker {
-        if (_brokerFeeRate > brokerFeeRateCap) revert Errors.BrokerFeeRateExceedsCap();
-        brokerFeeRates[msg.sender] = _brokerFeeRate;
-    }
-
-    function claimOwnerFee(address[] memory _tokens) external onlyOwner {
-        for (uint256 i = 0; i < _tokens.length; i++) {
-            address _token = _tokens[i];
-            if (ownerFees[_token] > 0) {
-                if (_token == ETH_PLACEHOLDER) {
-                    TransferHelper.safeTransferETH(owner(), ownerFees[_token]);
-                } else {
-                    TransferHelper.safeTransfer(_token, owner(), ownerFees[_token]);
-                }
-                ownerFees[_token] = 0;
-                ownerClaimableTokens.remove(_token);
-            }
-        }
-    }
+    /* ----- Broker Functions ----- */
 
     function claimBrokerFee(address[] memory _tokens) external whenNotPaused nonReentrant onlyBroker {
         address broker = msg.sender;
@@ -312,7 +299,47 @@ contract WOOFiWidgetRouter is IWOOFiWidgetRouter, OwnableUpgradeable, PausableUp
         }
     }
 
-    /* ----- Owner Functions ----- */
+    /* ----- Owner & Admin Functions ----- */
+
+    function setBroker(address _broker, bool _flag) public onlyAdmin {
+        isBroker[_broker] = _flag;
+        emit BrokerSet(_broker, _flag);
+    }
+
+    function setBrokerFeeRate(address _broker, uint32 _feeRate) public onlyAdmin {
+        if (_feeRate > brokerFeeRateCap) revert Errors.BrokerFeeRateExceedsCap();
+        brokerFeeRates[_broker] = _feeRate;
+        emit BrokerFeeRateSet(_broker, _feeRate);
+    }
+
+    function setBrokerFeeShareRate(address _broker, uint32 _feeShareRate) public onlyAdmin {
+        brokerFeeShareRates[_broker] = _feeShareRate;
+        emit BrokerFeeShareRateSet(_broker, _feeShareRate);
+    }
+
+    function batchSetBrokerInfo(
+        address[] memory _brokers,
+        bool[] memory _flags,
+        uint32[] memory _brokerFeeRates,
+        uint32[] memory _brokerFeeShareRates
+    ) external onlyAdmin {
+        if (_brokers.length != _flags.length ||
+            _brokers.length != _brokerFeeRates.length ||
+            _brokers.length != _brokerFeeShareRates.length) {
+            revert Errors.ArrayLengthMismatch();
+        }
+
+        for (uint256 i = 0; i < _brokers.length; i++) {
+            setBroker(_brokers[i], _flags[i]);
+            setBrokerFeeRate(_brokers[i], _brokerFeeRates[i]);
+            setBrokerFeeShareRate(_brokers[i], _brokerFeeShareRates[i]);
+        }
+    }
+
+    function setAdmin(address _admin, bool _flag) external onlyOwner {
+        isAdmin[_admin] = _flag;
+        emit AdminSet(_admin, _flag);
+    }
 
     function setWOOFiRouter(address _woofiRouter) external onlyOwner {
         woofiRouter = IWOOFiRouterV2(_woofiRouter);
@@ -322,16 +349,8 @@ contract WOOFiWidgetRouter is IWOOFiWidgetRouter, OwnableUpgradeable, PausableUp
         woofiCrossRouter = IWOOFiCrossRouterV5(_woofiCrossRouter);
     }
 
-    function setBrokerFeeShareRate(address _broker, uint32 _feeShareRate) external onlyOwner {
-        brokerFeeShareRates[_broker] = _feeShareRate;
-    }
-
     function setBrokerFeeRateCap(uint32 _brokerFeeRateCap) external onlyOwner {
         brokerFeeRateCap = _brokerFeeRateCap;
-    }
-
-    function setBroker(address _broker, bool _flag) external onlyOwner {
-        isBroker[_broker] = _flag;
     }
 
     function pause() external onlyOwner {
@@ -340,6 +359,21 @@ contract WOOFiWidgetRouter is IWOOFiWidgetRouter, OwnableUpgradeable, PausableUp
 
     function unpause() external onlyOwner {
         _unpause();
+    }
+
+    function claimOwnerFee(address[] memory _tokens) external onlyOwner {
+        for (uint256 i = 0; i < _tokens.length; i++) {
+            address _token = _tokens[i];
+            if (ownerFees[_token] > 0) {
+                if (_token == ETH_PLACEHOLDER) {
+                    TransferHelper.safeTransferETH(owner(), ownerFees[_token]);
+                } else {
+                    TransferHelper.safeTransfer(_token, owner(), ownerFees[_token]);
+                }
+                ownerFees[_token] = 0;
+                ownerClaimableTokens.remove(_token);
+            }
+        }
     }
 
     function inCaseTokensGotStuck(address[] memory _tokens) external onlyOwner {

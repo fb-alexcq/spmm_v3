@@ -10,7 +10,7 @@ const accounts = process.env.DEPLOYER_PK !== undefined ? [process.env.DEPLOYER_P
 const config: HardhatUserConfig = {
   networks: {
     bsc: {
-      url: "https://bsc-dataseed1.binance.org",
+      url: "https://bsc.blockrazor.xyz",
       accounts: accounts,
     },
     avalanche: {
@@ -26,11 +26,11 @@ const config: HardhatUserConfig = {
       accounts: accounts,
     },
     optimism: {
-      url: "https://mainnet.optimism.io",
+      url: "https://op-pokt.nodies.app",
       accounts: accounts,
     },
     ethereum: {
-      url: "https://eth.llamarpc.com",
+      url: "https://eth.blockrazor.xyz",
       accounts: accounts,
     },
     linea: {
@@ -51,6 +51,10 @@ const config: HardhatUserConfig = {
     },
     berachain: {
       url: "https://rpc.berachain.com",
+      accounts: accounts,
+    },
+    hyperevm: {
+      url: "https://rpc.hyperliquid.xyz/evm",
       accounts: accounts,
     },
     sepolia: {

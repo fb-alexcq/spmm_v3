@@ -36,7 +36,8 @@ pragma solidity ^0.8.20;
 */
 
 library Errors {
-    error NotWhitelisted();
+    error NotAdmin();
+    error NotBroker();
     error InvalidFromToken();
     error InvalidToToken();
     error InvalidTo();
@@ -45,4 +46,5 @@ library Errors {
     error InvalidSrcFromToken();
     error InvalidDstToToken();
     error BrokerFeeRateExceedsCap();
+    error ArrayLengthMismatch();
 }
