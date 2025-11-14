@@ -26,7 +26,7 @@ const config: HardhatUserConfig = {
       accounts: accounts,
     },
     optimism: {
-      url: "https://op-pokt.nodies.app",
+      url: "https://0xrpc.io/op",
       accounts: accounts,
     },
     ethereum: {
