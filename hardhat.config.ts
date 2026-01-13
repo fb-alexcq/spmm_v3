@@ -26,7 +26,7 @@ const config: HardhatUserConfig = {
       accounts: accounts,
     },
     optimism: {
-      url: "https://0xrpc.io/op",
+      url: "https://optimism-public.nodies.app",
       accounts: accounts,
     },
     ethereum: {
@@ -55,6 +55,10 @@ const config: HardhatUserConfig = {
     },
     hyperevm: {
       url: "https://rpc.hyperliquid.xyz/evm",
+      accounts: accounts,
+    },
+    monad: {
+      url: "https://rpc.monad.xyz",
       accounts: accounts,
     },
     sepolia: {
