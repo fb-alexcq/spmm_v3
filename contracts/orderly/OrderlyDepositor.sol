@@ -256,7 +256,7 @@ abstract contract OrderlyDepositor is
         (MessagingReceipt memory msgReceipt, ) = stargate.send{value: valueToSend}(
             _sendParam,
             messagingFee,
-            tx.origin
+            msg.sender
         );
 
         return msgReceipt.guid;

@@ -85,6 +85,9 @@ contract WooSuperChargerVaultV2 is ERC20, Ownable, Pausable, ReentrancyGuard {
 
     address constant ETH_PLACEHOLDER_ADDR = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
 
+    // Virtual offset to prevent first-depositor inflation attack (ERC4626 pattern)
+    uint256 private constant VIRTUAL_OFFSET = 1e3;
+
     IVaultV2 public reserveVault;
     address public migrationVault;
     WooLendingManager public lendingManager;
@@ -349,7 +352,7 @@ contract WooSuperChargerVaultV2 is ERC20, Ownable, Pausable, ReentrancyGuard {
     }
 
     function getPricePerFullShare() public view returns (uint256) {
-        return totalSupply() == 0 ? 1e18 : (balance() * 1e18) / totalSupply();
+        return ((balance() + VIRTUAL_OFFSET) * 1e18) / (totalSupply() + VIRTUAL_OFFSET);
     }
 
     // --- For WooLendingManager --- //
@@ -484,7 +487,7 @@ contract WooSuperChargerVaultV2 is ERC20, Ownable, Pausable, ReentrancyGuard {
 
         if (requestUsers.length() == 0) {
             // NOTE: all settling finished
-            isSettling == false;
+            isSettling = false;
 
             instantWithdrawnAmount = 0;
             lendingManager.accureInterest();

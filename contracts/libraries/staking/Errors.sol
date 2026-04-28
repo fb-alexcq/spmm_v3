@@ -45,4 +45,7 @@ library Errors {
     error BaseUpdatedAtTooLate();
     error QuoteUpdatedAtTooLate();
     error SlippageInvalid();
+    error OracleNotSet();
+    error InvalidChainlinkPrice();
+    error ChainlinkRoundIncomplete();
 }

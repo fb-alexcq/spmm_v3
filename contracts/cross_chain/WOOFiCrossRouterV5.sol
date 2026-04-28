@@ -326,7 +326,7 @@ contract WOOFiCrossRouterV5 is IWOOFiCrossRouterV5, ILayerZeroComposer, OwnableU
         (MessagingReceipt memory msgReceipt, ) = stargate.send{value: valueToSend}(
             _sendParam,
             messagingFee,
-            payable(tx.origin)
+            payable(msg.sender)
         );
 
         return msgReceipt.guid;

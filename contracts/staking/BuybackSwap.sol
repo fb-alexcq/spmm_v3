@@ -289,14 +289,18 @@ contract BuybackSwap is Ownable {
 
     // Calculate minimum WOO amount, based on Chainlink oracle price
     function _getMinWOOAmount(address _fromToken, uint256 _fromAmount) internal view returns (uint256 wooAmount) {
+        if (oracles[WOO] == address(0) || oracles[_fromToken] == address(0)) revert Errors.OracleNotSet();
+
         AggregatorV3Interface baseOracle = AggregatorV3Interface(oracles[WOO]);
         AggregatorV3Interface quoteOracle = AggregatorV3Interface(oracles[_fromToken]);
 
         if (baseOracle.decimals() != quoteOracle.decimals()) revert Errors.OraclePriceDecimalsNotEqual();
 
-        (, int256 rawBaseRefPrice, , uint256 baseUpdatedAt, ) = AggregatorV3Interface(baseOracle).latestRoundData();
-        (, int256 rawQuoteRefPrice, , uint256 quoteUpdatedAt, ) = AggregatorV3Interface(quoteOracle).latestRoundData();
+        (uint80 baseRoundId, int256 rawBaseRefPrice, , uint256 baseUpdatedAt, uint80 baseAnsweredInRound) = baseOracle.latestRoundData();
+        (uint80 quoteRoundId, int256 rawQuoteRefPrice, , uint256 quoteUpdatedAt, uint80 quoteAnsweredInRound) = quoteOracle.latestRoundData();
 
+        if (rawBaseRefPrice <= 0 || rawQuoteRefPrice <= 0) revert Errors.InvalidChainlinkPrice();
+        if (baseAnsweredInRound < baseRoundId || quoteAnsweredInRound < quoteRoundId) revert Errors.ChainlinkRoundIncomplete();
         if (baseUpdatedAt < block.timestamp - oracleTTL) revert Errors.BaseUpdatedAtTooLate();
         if (_fromToken != USDC) {
             if (quoteUpdatedAt < block.timestamp - oracleTTL) revert Errors.QuoteUpdatedAtTooLate();

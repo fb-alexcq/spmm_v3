@@ -55,6 +55,11 @@ contract WOOFiVaultV2 is IVaultV2, ERC20, Ownable, ReentrancyGuard {
         uint256 proposedTime;
     }
 
+    /* ----- Constants ----- */
+
+    // Virtual offset to prevent first-depositor inflation attack (ERC4626 pattern)
+    uint256 private constant VIRTUAL_OFFSET = 1e3;
+
     /* ----- State Variables ----- */
 
     address public immutable override want;
@@ -128,7 +133,7 @@ contract WOOFiVaultV2 is IVaultV2, ERC20, Ownable, ReentrancyGuard {
         uint256 balanceAfter = balance();
         require(amount <= balanceAfter - balanceBefore, "WOOFiVaultV2: amount_NOT_ENOUGH");
 
-        uint256 shares = totalSupply() == 0 ? amount : (amount * totalSupply()) / balanceBefore;
+        uint256 shares = (amount * (totalSupply() + VIRTUAL_OFFSET)) / (balanceBefore + VIRTUAL_OFFSET);
         require(shares > 0, "VaultV2: !shares");
         uint256 sharesBefore = balanceOf(msg.sender);
         uint256 costBefore = costSharePrice[msg.sender];
@@ -151,7 +156,7 @@ contract WOOFiVaultV2 is IVaultV2, ERC20, Ownable, ReentrancyGuard {
             strategy.beforeWithdraw();
         }
 
-        uint256 withdrawAmount = (shares * balance()) / totalSupply();
+        uint256 withdrawAmount = (shares * (balance() + VIRTUAL_OFFSET)) / (totalSupply() + VIRTUAL_OFFSET);
         _burn(msg.sender, shares);
 
         uint256 balanceBefore = IERC20(want).balanceOf(address(this));
@@ -191,7 +196,7 @@ contract WOOFiVaultV2 is IVaultV2, ERC20, Ownable, ReentrancyGuard {
     }
 
     function getPricePerFullShare() public view override returns (uint256) {
-        return totalSupply() == 0 ? 1e18 : (balance() * 1e18) / totalSupply();
+        return ((balance() + VIRTUAL_OFFSET) * 1e18) / (totalSupply() + VIRTUAL_OFFSET);
     }
 
     function _isStratActive() internal view returns (bool) {

@@ -173,6 +173,7 @@ contract StrategyVaultDepositor is OrderlyDepositor, ILayerZeroComposer {
 
         // extra logic to check it's depositable or not
         if (ableToDeposit) {
+            if (!approvedStrategyVaults[sgInfo.sgEidLocal()][dstStrategyAccountInfo.strategyVault]) revert Errors.StrategyVaultNotApproved();
             realToToken = toToken;
             realToAmount = depositAmount;
             (

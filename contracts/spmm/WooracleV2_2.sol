@@ -45,6 +45,7 @@ import {TransferHelper} from "@uniswap/v3-periphery/contracts/libraries/Transfer
 
 import {IWooracleV2_2} from "../interfaces/spmm/IWooracleV2_2.sol";
 import {AggregatorV3Interface} from "../interfaces/AggregatorV3Interface.sol";
+import {Errors} from "../libraries/spmm/Errors.sol";
 
 /// @title Wooracle V2.2 contract for WooPPV2
 /// subversion 1 change: no timestamp update for posting price from WooPP.
@@ -82,6 +83,8 @@ contract WooracleV2_2 is Ownable, IWooracleV2_2 {
 
     address public wooPP;
 
+    uint256 public clStaleDuration;
+
     mapping(address => bool) public isAdmin;
     mapping(address => bool) public isGuardian;
 
@@ -90,6 +93,7 @@ contract WooracleV2_2 is Ownable, IWooracleV2_2 {
     constructor(address _owner) Ownable(_owner) {
 
         staleDuration = uint256(300); // default: 5 mins
+        clStaleDuration = uint256(300); // default: 5 mins
         bound = uint64(1e16); // 1%
     }
 
@@ -160,6 +164,12 @@ contract WooracleV2_2 is Ownable, IWooracleV2_2 {
     /// @param _staleDuration the new stale duration
     function setStaleDuration(uint256 _staleDuration) external onlyAdmin {
         staleDuration = _staleDuration;
+    }
+
+    /// @dev Set the Chainlink staleDuration.
+    /// @param _clStaleDuration the new Chainlink stale duration
+    function setClStaleDuration(uint256 _clStaleDuration) external onlyAdmin {
+        clStaleDuration = _clStaleDuration;
     }
 
     /// @dev Update the base token prices.
@@ -409,6 +419,11 @@ contract WooracleV2_2 is Ownable, IWooracleV2_2 {
 
         (, int256 rawBaseRefPrice, , uint256 baseUpdatedAt, ) = AggregatorV3Interface(baseOracle).latestRoundData();
         (, int256 rawQuoteRefPrice, , uint256 quoteUpdatedAt, ) = AggregatorV3Interface(quoteOracle).latestRoundData();
+
+        if (rawBaseRefPrice <= 0 || rawQuoteRefPrice <= 0) revert Errors.InvalidChainlinkPrice();
+        if (block.timestamp - baseUpdatedAt > clStaleDuration) revert Errors.StaleChainlinkPrice();
+        if (block.timestamp - quoteUpdatedAt > clStaleDuration) revert Errors.StaleChainlinkPrice();
+
         uint256 baseRefPrice = uint256(rawBaseRefPrice);
         uint256 quoteRefPrice = uint256(rawQuoteRefPrice);
 
