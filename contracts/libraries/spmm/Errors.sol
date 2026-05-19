@@ -67,6 +67,5 @@ library Errors {
     error NotionalSwapExceeded();
     error GammaExceeded();
     error InvalidWooracle();
-    error StaleChainlinkPrice();
     error InvalidChainlinkPrice();
 }

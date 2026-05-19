@@ -83,17 +83,13 @@ contract WooracleV2_2 is Ownable, IWooracleV2_2 {
 
     address public wooPP;
 
-    uint256 public clStaleDuration;
-
     mapping(address => bool) public isAdmin;
     mapping(address => bool) public isGuardian;
 
     mapping(uint8 => address) public basesMap;
 
     constructor(address _owner) Ownable(_owner) {
-
         staleDuration = uint256(300); // default: 5 mins
-        clStaleDuration = uint256(300); // default: 5 mins
         bound = uint64(1e16); // 1%
     }
 
@@ -119,7 +115,7 @@ contract WooracleV2_2 is Ownable, IWooracleV2_2 {
         priceRange.max = _max;
     }
 
-    function setWooPP(address _wooPP) external onlyAdmin {
+    function setWooPP(address _wooPP) external onlyOwner {
         wooPP = _wooPP;
     }
 
@@ -133,7 +129,7 @@ contract WooracleV2_2 is Ownable, IWooracleV2_2 {
 
     /// @dev Set the quote token address.
     /// @param _oracle the token address
-    function setQuoteToken(address _quote, address _oracle) external onlyAdmin {
+    function setQuoteToken(address _quote, address _oracle) external onlyOwner {
         quoteToken = _quote;
         CLOracle storage cloRef = clOracles[_quote];
         cloRef.oracle = _oracle;
@@ -148,28 +144,22 @@ contract WooracleV2_2 is Ownable, IWooracleV2_2 {
         address _token,
         address _oracle,
         bool _cloPreferred
-    ) external onlyAdmin {
+    ) external onlyOwner {
         CLOracle storage cloRef = clOracles[_token];
         cloRef.oracle = _oracle;
         cloRef.decimal = AggregatorV3Interface(_oracle).decimals();
         cloRef.cloPreferred = _cloPreferred;
     }
 
-    function setCloPreferred(address _token, bool _cloPreferred) external onlyAdmin {
+    function setCloPreferred(address _token, bool _cloPreferred) external onlyOwner {
         CLOracle storage cloRef = clOracles[_token];
         cloRef.cloPreferred = _cloPreferred;
     }
 
     /// @dev Set the staleDuration.
     /// @param _staleDuration the new stale duration
-    function setStaleDuration(uint256 _staleDuration) external onlyAdmin {
+    function setStaleDuration(uint256 _staleDuration) external onlyOwner {
         staleDuration = _staleDuration;
-    }
-
-    /// @dev Set the Chainlink staleDuration.
-    /// @param _clStaleDuration the new Chainlink stale duration
-    function setClStaleDuration(uint256 _clStaleDuration) external onlyAdmin {
-        clStaleDuration = _clStaleDuration;
     }
 
     /// @dev Update the base token prices.
@@ -421,8 +411,6 @@ contract WooracleV2_2 is Ownable, IWooracleV2_2 {
         (, int256 rawQuoteRefPrice, , uint256 quoteUpdatedAt, ) = AggregatorV3Interface(quoteOracle).latestRoundData();
 
         if (rawBaseRefPrice <= 0 || rawQuoteRefPrice <= 0) revert Errors.InvalidChainlinkPrice();
-        if (block.timestamp - baseUpdatedAt > clStaleDuration) revert Errors.StaleChainlinkPrice();
-        if (block.timestamp - quoteUpdatedAt > clStaleDuration) revert Errors.StaleChainlinkPrice();
 
         uint256 baseRefPrice = uint256(rawBaseRefPrice);
         uint256 quoteRefPrice = uint256(rawQuoteRefPrice);
