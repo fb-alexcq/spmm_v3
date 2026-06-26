@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WooFi · Crypto sPMM → Onchain Stocks · 第一性原理 / First Principles</title>
+<style>
+  :root{
+    --bg:#f5f6f8;--ink:#0d1117;--ink-2:#3b424d;--muted:#6b7280;--line:#e6e8ec;--card:#ffffff;
+    --indigo:#5b5bf0;--violet:#8b5cf6;--emerald:#0ea672;--emerald-bg:#e9f8f1;
+    --amber:#d9820a;--amber-bg:#fdf3e3;--rose:#e11d63;--maxw:920px;
+    --shadow:0 1px 2px rgba(13,17,23,.04), 0 8px 24px rgba(13,17,23,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+  body{background:var(--bg);color:var(--ink);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;font-size:16px;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px 80px;}
+
+  /* topbar / toggle */
+  header.topbar{position:sticky;top:0;z-index:50;background:rgba(245,246,248,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .topbar .inner{max-width:var(--maxw);margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:11px 20px;}
+  .brand{font-weight:800;font-size:14px;letter-spacing:-.01em;}
+  .brand b{background:linear-gradient(90deg,var(--indigo),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;overflow:hidden;box-shadow:var(--shadow);}
+  .toggle button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:12.5px;padding:6px 15px;cursor:pointer;transition:.15s;}
+  .toggle button.active{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;}
+
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--indigo);margin-bottom:14px;display:flex;align-items:center;gap:9px;}
+  .eyebrow::before{content:"";width:22px;height:2px;background:linear-gradient(90deg,var(--indigo),var(--violet));border-radius:2px;}
+  h1{font-size:clamp(30px,5.2vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.025em;}
+  h2{font-size:clamp(22px,3.4vw,28px);font-weight:780;letter-spacing:-.02em;line-height:1.2;}
+  h2 b{background:linear-gradient(90deg,var(--indigo),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+
+  .hero{position:relative;padding:80px 0 56px;margin-bottom:8px;overflow:hidden;}
+  .hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(620px 320px at 12% -8%, rgba(91,91,240,.16), transparent 60%),radial-gradient(560px 320px at 92% 6%, rgba(139,92,246,.14), transparent 60%);}
+  .hero>*{position:relative;z-index:1;}
+  .hero p.thesis{margin-top:22px;font-size:clamp(16px,2.2vw,19px);color:var(--ink-2);max-width:680px;line-height:1.6;}
+  .hero p.thesis b{color:var(--ink);font-weight:680;}
+  .pill-row{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px;}
+  .pill{font-size:12.5px;font-weight:600;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 13px;box-shadow:var(--shadow);}
+
+  section{padding:34px 0;border-top:1px solid var(--line);}
+  section.nbt{border-top:none;}
+  .lede{color:var(--ink-2);font-size:16px;margin:12px 0 20px;max-width:740px;}
+
+  .three-q{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0;}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);}
+  .q .n{font-size:12px;font-weight:700;color:var(--indigo);letter-spacing:.08em;}
+  .q .t{font-weight:700;margin-top:6px;font-size:15.5px;}
+  table{width:100%;border-collapse:separate;border-spacing:0;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);}
+  th,td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);}
+  thead th{background:#fbfbfd;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  tr:last-child td{border-bottom:none;}
+  td.k{font-weight:700;color:var(--ink);}
+  .amm{color:var(--emerald);font-weight:600;}
+  .spmm{color:var(--indigo);font-weight:600;}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;}
+  .c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;box-shadow:var(--shadow);overflow:hidden;transition:transform .16s ease, box-shadow .16s ease;}
+  .c:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(13,17,23,.05),0 16px 36px rgba(13,17,23,.09);}
+  .c .ghost{position:absolute;top:-14px;right:6px;font-size:84px;font-weight:800;line-height:1;color:var(--ink);opacity:.045;letter-spacing:-.04em;}
+  .c h3{font-size:16.5px;font-weight:740;letter-spacing:-.01em;margin-bottom:7px;position:relative;}
+  .c p{font-size:14.3px;color:var(--ink-2);position:relative;}
+  .c.op{border-color:rgba(14,166,114,.28);background:linear-gradient(180deg,var(--emerald-bg),#fff 62%);}
+  .c.op h3{color:var(--emerald);}
+  .c.ch{border-color:rgba(217,130,10,.28);background:linear-gradient(180deg,var(--amber-bg),#fff 62%);}
+  .c.ch h3{color:var(--amber);}
+  .oneline{margin-top:18px;padding:15px 18px;border-radius:12px;background:#0d1117;color:#e7e9ee;font-size:14.8px;line-height:1.6;}
+  .oneline b{color:#fff;font-weight:680;}
+
+  .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 14px;}
+  .vx{border-radius:14px;padding:18px;color:#fff;font-weight:700;text-align:center;box-shadow:var(--shadow);}
+  .vx span{display:block;font-size:12.5px;font-weight:600;opacity:.9;margin-top:4px;}
+  .vx.a{background:linear-gradient(135deg,#5b5bf0,#6d5bf0);}
+  .vx.b{background:linear-gradient(135deg,#0ea672,#10b981);}
+  .vx.c{background:linear-gradient(135deg,#d9820a,#ef8f1a);}
+  .pick{text-align:center;font-weight:800;letter-spacing:.04em;color:var(--ink);margin:4px 0 16px;font-size:15px;}
+  .tri-pos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .pos{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);font-size:13.6px;}
+  .pos b{font-size:14px;color:var(--ink);}
+  .pos .drop{color:var(--rose);font-weight:600;}
+
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0;}
+  .pl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);}
+  .pl .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));margin-bottom:12px;font-size:15px;}
+  .pl h4{font-size:15.5px;font-weight:740;margin-bottom:6px;}
+  .pl p{font-size:13.8px;color:var(--ink-2);}
+
+  .thesis-card{margin-top:10px;border-radius:20px;padding:30px;color:#fff;box-shadow:0 18px 48px rgba(91,91,240,.28);background:linear-gradient(125deg,#4f46e5 0%,#6d5cf0 45%,#8b5cf6 100%);position:relative;overflow:hidden;}
+  .thesis-card::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);}
+  .thesis-card .lab{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85;}
+  .thesis-card p.big{font-size:clamp(18px,2.6vw,23px);font-weight:740;line-height:1.4;margin-top:12px;letter-spacing:-.01em;}
+  .thesis-card p.big em{font-style:normal;background:rgba(255,255,255,.22);padding:1px 8px;border-radius:6px;}
+
+  /* fork section */
+  .routes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;}
+  .route{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);}
+  .route.A{border-top:3px solid var(--indigo);}
+  .route.B{border-top:3px solid var(--amber);}
+  .route .badge{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:999px;display:inline-block;margin-bottom:10px;}
+  .route.A .badge{color:var(--indigo);background:rgba(91,91,240,.1);}
+  .route.B .badge{color:var(--amber);background:rgba(217,130,10,.1);}
+  .route h3{font-size:18px;font-weight:780;letter-spacing:-.01em;}
+  .route .sub{font-size:13.6px;color:var(--muted);margin-top:6px;}
+  table.cmp{font-size:13.6px;}
+  table.cmp td.k{width:130px;color:var(--ink);}
+  table.cmp thead th:nth-child(2){color:var(--indigo);}
+  table.cmp thead th:nth-child(3){color:var(--amber);}
+  .verdicts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;}
+  .verdict{border-radius:14px;padding:18px 20px;font-size:13.8px;color:var(--ink-2);box-shadow:var(--shadow);border:1px solid var(--line);background:var(--card);}
+  .verdict.A{border-left:4px solid var(--indigo);}
+  .verdict.B{border-left:4px solid var(--amber);}
+  .verdict b{color:var(--ink);}
+  .lean{margin-top:8px;border-radius:16px;padding:22px 24px;color:#fff;background:linear-gradient(125deg,#4f46e5,#7c5cf0 60%,#8b5cf6);box-shadow:0 14px 36px rgba(91,91,240,.26);}
+  .lean .lab{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85;}
+  .lean p{margin-top:8px;font-size:16px;font-weight:600;line-height:1.5;}
+  .lean b{font-weight:800;}
+
+  footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:12.7px;line-height:1.7;}
+
+  @media (max-width:760px){
+    .cards,.three-q,.tri,.tri-pos,.pillars,.routes,.verdicts{grid-template-columns:1fr;}
+    .hero{padding:54px 0 38px;}
+  }
+</style>
+</head>
+<body data-lang="cn">
+
+<header class="topbar">
+  <div class="inner">
+    <div class="brand">WooFi <b>· sPMM → Onchain Stocks</b></div>
+    <div class="toggle" role="group" aria-label="language">
+      <button id="btn-cn" onclick="setLang('cn')">中文</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-bg"></div>
+    <div class="eyebrow" data-i18n="hero-eyebrow">WooFi · 第一性原理推演</div>
+    <h1 data-i18n="hero-h1">从 Crypto sPMM 的瓶颈，<br/>到 Onchain Stocks 的机会</h1>
+    <p class="thesis" data-i18n="hero-thesis">
+      sPMM 的本质，是把"<b>定价 + 库存对冲</b>"从曲线里拆出来、外包给一个可信 MM。
+      这套打法在 crypto 蓝筹是<b>红海</b>——它的强项只适用于 AMM 已服务得很好的资产；
+      但在股票上却是<b>蓝海</b>——那正是 AMM 结构性守不住的地方。
+    </p>
+    <div class="pill-row">
+      <span class="pill" data-i18n="pill-1">单点 MM 依赖</span>
+      <span class="pill" data-i18n="pill-2">无许可 / 零滑点 / LP 安全 — 三难</span>
+      <span class="pill" data-i18n="pill-3">交易时段 &amp; 跳空</span>
+      <span class="pill" data-i18n="pill-4">散户 LP × 国债底息</span>
+      <span class="pill" data-i18n="pill-5">跨链统一流动性</span>
+    </div>
+  </header>
+
+  <!-- SECTION 0 -->
+  <section class="nbt">
+    <div class="eyebrow" data-i18n="s0-eyebrow">第一性原理</div>
+    <h2 data-i18n="s0-h2">任何做市场所，必须回答<b>三个问题</b></h2>
+    <div class="three-q">
+      <div class="q"><div class="n">Q1</div><div class="t" data-i18n="q1">价格从哪来？</div></div>
+      <div class="q"><div class="n">Q2</div><div class="t" data-i18n="q2">谁承接库存与逆向选择？</div></div>
+      <div class="q"><div class="n">Q3</div><div class="t" data-i18n="q3">什么保证偿付？</div></div>
+    </div>
+    <table>
+      <thead><tr><th data-i18n="t0-h1">模型</th><th data-i18n="t0-h2">怎么回答这三问</th><th data-i18n="t0-h3">代价</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="k"><span class="amm">AMM</span><br/>x·y=k</td>
+          <td data-i18n="t0-amm-body">一条曲线<b>同时</b>回答三者：价格=储备比、滑点自防御、不变量保偿付</td>
+          <td data-i18n="t0-amm-cost">有滑点、IL/LVR；但<b>无许可、抗毒流、覆盖任意代币</b></td>
+        </tr>
+        <tr>
+          <td class="k" data-i18n="t0-spmm-k"><span class="spmm">sPMM</span><br/>oracle 定价</td>
+          <td data-i18n="t0-spmm-body">把三者<b>拆开外包</b>给可信 MM：价格=外部 oracle、库存=协议出资、偿付=oracle 正确性 + cap</td>
+          <td data-i18n="t0-spmm-cost">近零滑点、资本高效；但<b>依赖中心化 MM、只服务有 oracle 的资产</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 1 -->
+  <section>
+    <div class="eyebrow" data-i18n="s1-eyebrow">瓶颈 · Bottlenecks</div>
+    <h2 data-i18n="s1-h2">Crypto sPMM 为什么是<b>红海</b></h2>
+    <div class="cards">
+      <div class="c"><div class="ghost">1</div><h3 data-i18n="s1-c1-h">中心化 MM 单点</h3><p data-i18n="s1-c1-p">定价被外包给链下可信方——失灵、作恶、私钥风险都甩不掉，且无法去中心化（见三难）。</p></div>
+      <div class="c"><div class="ghost">2</div><h3 data-i18n="s1-c2-h">三难只能三选二</h3><p data-i18n="s1-c2-p">无许可定价 × oracle 价近零滑点 × 被动 LP 安全，三者不可兼得。</p></div>
+      <div class="c"><div class="ghost">3</div><h3 data-i18n="s1-c3-h">无内生价格发现</h3><p data-i18n="s1-c3-p">没有 oracle 的长尾币定不了价 → 只能在蓝筹和 AMM 正面硬刚，进不了 AMM 的真正腹地。</p></div>
+      <div class="c"><div class="ghost">4</div><h3 data-i18n="s1-c4-h">优势已被商品化</h3><p data-i18n="s1-c4-p">"近零滑点"正被 RFQ / 意图撮合 / 聚合器追平，护城河持续蒸发。</p></div>
+    </div>
+    <div class="oneline" data-i18n="s1-oneline">
+      <b>一句话：</b>sPMM 的强项只适用于 AMM 本就服务得很好的资产 —— 它在最饱和的赛道里厮杀，还背着一个甩不掉的中心化 MM。
+    </div>
+  </section>
+
+  <!-- TRILEMMA -->
+  <section>
+    <div class="eyebrow" data-i18n="tri-eyebrow">核心约束 · The Trilemma</div>
+    <h2 data-i18n="tri-h2">三难：<b>只能三选二</b></h2>
+    <div class="tri">
+      <div class="vx a" data-i18n="tri-a">① 无信任 / 无许可定价<span>谁都能定价</span></div>
+      <div class="vx b" data-i18n="tri-b">② oracle 价近零滑点<span>价格优、滑点低</span></div>
+      <div class="vx c" data-i18n="tri-c">③ 被动 LP 免受毒流<span>散户不当冤大头</span></div>
+    </div>
+    <div class="pick" data-i18n="tri-pick">— 任意两个可得，第三个必失 —</div>
+    <div class="tri-pos">
+      <div class="pos" data-i18n="tri-pos1"><b>AMM</b>拿 ①③，<span class="drop">失 ②（有滑点）</span></div>
+      <div class="pos" data-i18n="tri-pos2"><b>Curated sPMM</b>拿 ②③，<span class="drop">失 ①（信 MM）</span></div>
+      <div class="pos" data-i18n="tri-pos3"><b>Permissionless sPMM</b>拿 ①②，<span class="drop">失 ③（LP 暴露于 LVR）</span></div>
+    </div>
+  </section>
+
+  <!-- OPPORTUNITY -->
+  <section>
+    <div class="eyebrow" style="color:var(--emerald)" data-i18n="op-eyebrow">机会 · Opportunity</div>
+    <h2 data-i18n="op-h2">Onchain Stocks 为什么是<b style="-webkit-text-fill-color:var(--emerald);background:none">蓝海</b></h2>
+    <div class="cards">
+      <div class="c op"><div class="ghost">1</div><h3 data-i18n="op-c1-h">机制完美契合</h3><p data-i18n="op-c1-p">股票价格<b>外生、离散跳、每天只活 6.5h</b> → AMM 结构性失效，sPMM 是天然解。你不再在 AMM 主场打，而是进它守不住的地。</p></div>
+      <div class="c op"><div class="ghost">2</div><h3 data-i18n="op-c2-h">蓝海 + 增长</h3><p data-i18n="op-c2-p">代币化股票爆发（Ondo / xStocks 量级）。发行商握有"发行"，但<b>没有跨链统一流动性</b>——那块空着。</p></div>
+      <div class="c op"><div class="ghost">3</div><h3 data-i18n="op-c3-h">现有资产可迁移</h3><p data-i18n="op-c3-p">sPMM 引擎 + 链上 cap（= agent 护栏）+ 跨链路由 + MM 运维（= TradFi 对冲能力），几乎原样复用。</p></div>
+      <div class="c op"><div class="ghost">4</div><h3 data-i18n="op-c4-h">暗牌：国债底息</h3><p data-i18n="op-c4-p">报价腿闲置的 USDC → 代币化国债吃 4–5% 无风险收益，<b>直接 offset 掉大部分 LVR</b>——让散户 LP 的数学成立。</p></div>
+    </div>
+  </section>
+
+  <!-- CHALLENGE -->
+  <section>
+    <div class="eyebrow" style="color:var(--amber)" data-i18n="ch-eyebrow">挑战 · Challenges</div>
+    <h2 data-i18n="ch-h2">把它做出来，要闯<b style="-webkit-text-fill-color:var(--amber);background:none">五关</b></h2>
+    <div class="cards">
+      <div class="c ch"><div class="ghost">1</div><h3 data-i18n="ch-c1-h">交易时段闸门</h3><p data-i18n="ch-c1-p">价格每天只活 6.5h，休市必须 halt / 加宽点差；oracle 会陈旧 —— 用 Pyth 状态位 / CL session-aware，并自测 staleness。</p></div>
+      <div class="c ch"><div class="ghost">2</div><h3 data-i18n="ch-c2-h">跳空风险</h3><p data-i18n="ch-c2-p">隔夜 / 周末离散跳（财报、新闻）。"陈旧 oracle + 零滑点"攻击在此最毒 → halt + 动态点差 + 单笔 cap。</p></div>
+      <div class="c ch"><div class="ghost">3</div><h3 data-i18n="ch-c3-h">散户 LP 的 LVR（承重）</h3><p data-i18n="ch-c3-p">必须让散户<b>净赚</b>：不知情跨链流 + 国债底息 + 内置防御，三者缺一不可。</p></div>
+      <div class="c ch"><div class="ghost">4</div><h3 data-i18n="ch-c4-h">监管叉子（先拍板）</h3><p data-i18n="ch-c4-p">现货 = KYC 受限转账，<b>permissionless LP 被卡死</b>；合成 / perp = 现金结算可无许可，但踩衍生品监管。二选一定生死。</p></div>
+      <div class="c ch"><div class="ghost">5</div><h3 data-i18n="ch-c5-h">对冲 · 结算 · Agent 安全</h3><p data-i18n="ch-c5-p">净库存需 TradFi 盘中对冲；T+1 vs 即时结算错配；拆股分红等公司行动；<b>agent 只能跑在链上 cap 内</b>，幻觉不能抽干金库。</p></div>
+    </div>
+  </section>
+
+  <!-- PRODUCT THESIS -->
+  <section>
+    <div class="eyebrow" data-i18n="play-eyebrow">产品论点 · The Play</div>
+    <h2 data-i18n="play-h2">不做发行商，做<b>散户的跨链股票流动性层</b></h2>
+    <div class="pillars">
+      <div class="pl"><div class="ic" data-i18n="pl1-ic">流</div><h4 data-i18n="pl1-h">统一流动性</h4><p data-i18n="pl1-p">把跨链碎片化的流动性汇聚到一处 —— 本质是给 LP 喂<b>不知情的对手盘</b>，是防御机制，不只是 TVL。</p></div>
+      <div class="pl"><div class="ic" data-i18n="pl2-ic">跨</div><h4 data-i18n="pl2-h">跨链购买</h4><p data-i18n="pl2-p">任意链一键买股票敞口（WOOFiCrossRouter / LayerZero）—— 分发即护城河，决定毒流还是肉流。</p></div>
+      <div class="pl"><div class="ic" data-i18n="pl3-ic">教</div><h4 data-i18n="pl3-h">Know-how = 用户教育</h4><p data-i18n="pl3-p">教散户 onchain stock LP 的非显性风险（时段、跳空、公司行动）—— 建立<b>信任与留存</b>。</p></div>
+    </div>
+    <div class="thesis-card">
+      <div class="lab" data-i18n="thesis-lab">Core Thesis</div>
+      <p class="big" data-i18n="thesis-big">sPMM 是<em>商品</em>；护城河是 <em>分发 × 教育 × 跨链 × 不知情流 × 国债底息</em> 护住的散户金库 + 跑在链上护栏内的 Agentic 管理。</p>
+    </div>
+  </section>
+
+  <!-- FORK EXPANDED: SYNTHETIC vs SPOT -->
+  <section>
+    <div class="eyebrow" data-i18n="fork-eyebrow">决策叉子 · 展开</div>
+    <h2 data-i18n="fork-h2">两条路线：<b>合成 / Perp</b> vs <b>现货 + KYC</b></h2>
+    <p class="lede" data-i18n="fork-lede">同一个产品愿景，岔出去是两套完全不同的合约栈与牌照面。先拍这块板，其余都是下游。</p>
+
+    <div class="routes">
+      <div class="route A">
+        <span class="badge" data-i18n="rA-badge">路线 A</span>
+        <h3 data-i18n="rA-h">合成 / Perp（现金结算）</h3>
+        <div class="sub" data-i18n="rA-sub">金库做对手方，池里只有 USDC，无证券 token</div>
+      </div>
+      <div class="route B">
+        <span class="badge" data-i18n="rB-badge">路线 B</span>
+        <h3 data-i18n="rB-h">现货代币化股票 + KYC</h3>
+        <div class="sub" data-i18n="rB-sub">真股票 token 进池，受限转账 / 白名单</div>
+      </div>
+    </div>
+
+    <table class="cmp">
+      <thead><tr>
+        <th data-i18n="cmp-h1">维度</th>
+        <th data-i18n="cmp-h2">路线 A · 合成 / Perp</th>
+        <th data-i18n="cmp-h3">路线 B · 现货 + KYC</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="k" data-i18n="cmp-r1-d">池内资产</td>
+          <td data-i18n="cmp-r1-a">仅 USDC 金库；LP 持金库份额 + 交易者 PnL 敞口</td>
+          <td data-i18n="cmp-r1-b">真股票 token + USDC 库存；LP 持证券 token 敞口</td>
+        </tr>
+        <tr>
+          <td class="k" data-i18n="cmp-r2-d">转账限制 / KYC</td>
+          <td data-i18n="cmp-r2-a">USDC 无限制；池 / LP 份额<b>无需</b>进发行商白名单 → 可无许可 LP</td>
+          <td data-i18n="cmp-r2-b">股票 token 受限：池合约须被加白，LP 份额多半也受限 → <b>LP 需 KYC</b></td>
+        </tr>
+        <tr>
+          <td class="k" data-i18n="cmp-r3-d">合约栈 &amp; WooFi 复用</td>
+          <td data-i18n="cmp-r3-a"><b>新建</b>持仓 + 资金费 + 清算引擎 + 金库会计；复用 oracle+cap 作 mark/风控（gTrade / GMX 式）</td>
+          <td data-i18n="cmp-r3-b"><b>WooPP 近乎直接复用</b> + 股票防御 + mint/redeem 对接 + 合规白名单</td>
+        </tr>
+        <tr>
+          <td class="k" data-i18n="cmp-r4-d">对手方 / 偿付 / 对冲</td>
+          <td data-i18n="cmp-r4-a">金库即对手方；交易者赢则金库赔 → OI 上限 + 偏斜资金费 + 保险基金；对冲净 OI 偏斜</td>
+          <td data-i18n="cmp-r4-b">以 token 计永远可偿付，但承受库存方向性风险(LVR)；偿付 = oracle 正确 + cap；对冲库存或 mint/redeem 拉平</td>
+        </tr>
+        <tr>
+          <td class="k" data-i18n="cmp-r5-d">库存冷启动</td>
+          <td data-i18n="cmp-r5-a">只需吸引 USDC，<b>单边、易启动</b></td>
+          <td data-i18n="cmp-r5-b">需采购真股票 token 库存（发行商铸造 / 市场）→ 双边、冷启动更难</td>
+        </tr>
+        <tr>
+          <td class="k" data-i18n="cmp-r6-d">公司行动</td>
+          <td data-i18n="cmp-r6-a">并入 oracle 价（拆股调 feed）；现金结算无真分红，<b>简单</b></td>
+          <td data-i18n="cmp-r6-b">发行商在真 token 上处理拆股 / 分红，池需处理 rebase / 分发，<b>复杂</b></td>
+        </tr>
+        <tr>
+          <td class="k" data-i18n="cmp-r7-d">监管 / 牌照 / 地域</td>
+          <td data-i18n="cmp-r7-a"><b>属衍生品</b>：零售股票永续 / CFD 在美受限 → 离岸 + 地理围栏屏蔽美区；牌照面 = 衍生品 / swap</td>
+          <td data-i18n="cmp-r7-b"><b>属证券二级交易</b>：触及未注册交易所 / ATS / 券商 → 需 ATS·BD 或借发行商法域(Reg S / EU) + KYC</td>
+        </tr>
+        <tr>
+          <td class="k" data-i18n="cmp-r8-d">可组合性 / 无许可 LP</td>
+          <td data-i18n="cmp-r8-a">LP token = 干净的 USDC 收益凭证 → <b>高可组合，可无许可 LP</b></td>
+          <td data-i18n="cmp-r8-b">受限 token → 组合性受限，LP 份额可能不可转 / 白名单</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="verdicts">
+      <div class="verdict A" data-i18n="vA"><b>更适配"任何人无许可 LP 赚费"。</b>池里没有证券 token，绕开转账限制；冷启动只需 USDC；最贴合你的产品愿景。代价：衍生品监管 + 需地理围栏 + 自建 perp 引擎。</div>
+      <div class="verdict B" data-i18n="vB"><b>更快落地、最大化复用 WooPP。</b>骑发行商合规轨，但"无许可散户 LP"被 KYC / 白名单卡死，组合性弱。适合"合规 KYC LP"定位。</div>
+    </div>
+
+    <div class="lean">
+      <div class="lab" data-i18n="lean-lab">倾向 · Lean</div>
+      <p data-i18n="lean-p">你要的"任何用户方便地提供流动性赚费" → <b>强烈指向路线 A（合成 / Perp）</b>。把它当默认，除非监管胃口决定走合规 KYC 的现货。</p>
+    </div>
+  </section>
+
+  <footer data-i18n="footer-text">
+    基于本仓 <code>contracts/spmm/</code>（WooPPV2 / WooracleV2_2 / SwapLib）源码，结合公开资料（Chainlink / 0x / Gains Network / Ondo / Backed 等）的第一性原理推演 · 2026-06 · 内部讨论稿。
+  </footer>
+
+</div>
+
+<script>
+  // CN lives in the DOM (source of truth) and is captured on load; EN lives in the dict below.
+  var nodes = document.querySelectorAll('[data-i18n]');
+  var CN = {};
+  nodes.forEach(function(el){ CN[el.dataset.i18n] = el.innerHTML; });
+
+  var EN = {
+    'hero-eyebrow':'WooFi · First-Principles Analysis',
+    'hero-h1':'From the Bottlenecks of Crypto sPMM<br/>to the Opportunity in Onchain Stocks',
+    'hero-thesis':"sPMM, at its core, unbundles “<b>pricing + inventory hedging</b>” out of the curve and outsources them to a trusted MM. On crypto blue-chips that’s a <b>red ocean</b> — its edge only applies to assets AMMs already serve well. On stocks it’s a <b>blue ocean</b> — exactly where AMMs structurally cannot hold.",
+    'pill-1':'Single-point MM dependency',
+    'pill-2':'Permissionless / zero-slip / LP-safe — trilemma',
+    'pill-3':'Market hours &amp; gap risk',
+    'pill-4':'Retail LP × T-bill yield floor',
+    'pill-5':'Cross-chain unified liquidity',
+
+    's0-eyebrow':'First Principles',
+    's0-h2':'Every marketplace must answer <b>three questions</b>',
+    'q1':'Where does the price come from?',
+    'q2':'Who absorbs inventory &amp; adverse selection?',
+    'q3':'What guarantees solvency?',
+    't0-h1':'Model','t0-h2':'How it answers the three','t0-h3':'Trade-off',
+    't0-amm-body':'One curve answers all three <b>at once</b>: price = reserve ratio, slippage self-defends, the invariant guarantees solvency',
+    't0-amm-cost':'Slippage, IL/LVR — but <b>permissionless, toxic-flow-resistant, any token</b>',
+    't0-spmm-k':'<span class="spmm">sPMM</span><br/>oracle-priced',
+    't0-spmm-body':'<b>Unbundles and outsources</b> all three to a trusted MM: price = external oracle, inventory = protocol-funded, solvency = oracle correctness + caps',
+    't0-spmm-cost':'Near-zero slip, capital-efficient — but <b>depends on a centralized MM, serves only oracle-backed assets</b>',
+
+    's1-eyebrow':'Bottlenecks',
+    's1-h2':'Why Crypto sPMM is a <b>red ocean</b>',
+    's1-c1-h':'Single-point centralized MM',
+    's1-c1-p':"Pricing is outsourced to a trusted off-chain party — downtime, malice and key-compromise can’t be shed, and it can’t be decentralized (see the trilemma).",
+    's1-c2-h':'Trilemma: pick two of three',
+    's1-c2-p':"Permissionless pricing × near-zero slip at oracle price × passive-LP safety — you can’t have all three.",
+    's1-c3-h':'No endogenous price discovery',
+    's1-c3-p':"Oracle-less long-tail tokens can’t be priced → forced to fight AMMs head-on in blue-chips, never reaching their real heartland.",
+    's1-c4-h':'Its edge is commoditized',
+    's1-c4-p':"“Near-zero slippage” is being matched by RFQ / intents / aggregators — the moat keeps evaporating.",
+    's1-oneline':"<b>In one line:</b> sPMM’s strength applies only to assets AMMs already serve well — it fights in the most saturated arena while carrying a centralized MM it can’t shed.",
+
+    'tri-eyebrow':'Core Constraint · The Trilemma',
+    'tri-h2':'The Trilemma: <b>pick two</b>',
+    'tri-a':'① Trustless / permissionless pricing<span>anyone can price</span>',
+    'tri-b':'② Near-zero slip at oracle price<span>great price, low slip</span>',
+    'tri-c':'③ Passive LP shielded from toxic flow<span>retail isn’t the mark</span>',
+    'tri-pick':'— any two are attainable; the third must give —',
+    'tri-pos1':'<b>AMM</b> takes ①③, <span class="drop">loses ② (slippage)</span>',
+    'tri-pos2':'<b>Curated sPMM</b> takes ②③, <span class="drop">loses ① (trusts MM)</span>',
+    'tri-pos3':'<b>Permissionless sPMM</b> takes ①②, <span class="drop">loses ③ (LPs exposed to LVR)</span>',
+
+    'op-eyebrow':'Opportunity',
+    'op-h2':'Why Onchain Stocks are a <b style="-webkit-text-fill-color:var(--emerald);background:none">blue ocean</b>',
+    'op-c1-h':'Perfect mechanism fit',
+    'op-c1-p':"Stock prices are <b>exogenous, jump discretely, live only 6.5h/day</b> → AMMs structurally fail and sPMM is the natural fit. You stop fighting AMMs on their turf and enter ground they can’t hold.",
+    'op-c2-h':'Blue ocean + growth',
+    'op-c2-p':"Tokenized equities are exploding (Ondo / xStocks scale). Issuers own “issuance” but <b>not cross-chain unified liquidity</b> — that lane is open.",
+    'op-c3-h':'Existing assets transfer over',
+    'op-c3-p':'sPMM engine + on-chain caps (= agent guardrails) + cross-chain router + MM ops (= TradFi hedging) — reused almost as-is.',
+    'op-c4-h':'Hidden card: T-bill yield floor',
+    'op-c4-p':'Idle USDC on the quote leg → tokenized T-bills earning 4–5% risk-free, <b>directly offsetting most of the LVR</b> — making the retail-LP math work.',
+
+    'ch-eyebrow':'Challenges',
+    'ch-h2':'Shipping it means clearing <b style="-webkit-text-fill-color:var(--amber);background:none">five gates</b>',
+    'ch-c1-h':'Market-hours gating',
+    'ch-c1-p':'Price lives only 6.5h/day; off-hours must halt / widen spreads; oracles go stale — use Pyth’s status flag / CL session-aware, and self-check staleness.',
+    'ch-c2-h':'Gap risk',
+    'ch-c2-p':"Overnight / weekend discrete jumps (earnings, news). The “stale oracle + zero slip” attack is most toxic here → halt + dynamic spread + per-trade caps.",
+    'ch-c3-h':'Retail-LP LVR (load-bearing)',
+    'ch-c3-p':'Retail must end up <b>net-profitable</b>: uninformed cross-chain flow + T-bill floor + built-in defenses — all three are required.',
+    'ch-c4-h':'Regulatory fork (decide first)',
+    'ch-c4-p':'Spot = KYC’d, transfer-restricted → <b>permissionless LP is blocked</b>; synthetic / perp = cash-settled, can be permissionless, but steps into derivatives regulation. This binary is existential.',
+    'ch-c5-h':'Hedging · settlement · agent safety',
+    'ch-c5-p':'Net inventory needs TradFi intraday hedging; T+1 vs instant settlement mismatch; corporate actions (splits, dividends); <b>agents run only inside on-chain caps</b> — a hallucination can’t drain the vault.',
+
+    'play-eyebrow':'The Play',
+    'play-h2':'Not an issuer — the <b>retail cross-chain stock liquidity layer</b>',
+    'pl1-ic':'L','pl1-h':'Unified liquidity',
+    'pl1-p':'Aggregate fragmented cross-chain liquidity in one place — fundamentally it feeds LPs <b>uninformed counterflow</b>; a defense mechanism, not just TVL.',
+    'pl2-ic':'X','pl2-h':'Cross-chain buying',
+    'pl2-p':'One-click stock exposure from any chain (WOOFiCrossRouter / LayerZero) — distribution is the moat; it decides toxic vs. profitable flow.',
+    'pl3-ic':'E','pl3-h':'Know-how = user education',
+    'pl3-p':'Teach retail the non-obvious risks of onchain-stock LPing (hours, gaps, corporate actions) — building <b>trust and retention</b>.',
+    'thesis-lab':'Core Thesis',
+    'thesis-big':'sPMM is the <em>commodity</em>; the moat is a retail vault defended by <em>distribution × education × cross-chain × uninformed flow × T-bill yield</em>, plus Agentic management running inside on-chain guardrails.',
+
+    'fork-eyebrow':'The Fork · Expanded',
+    'fork-h2':'Two routes: <b>Synthetic / Perp</b> vs <b>Spot + KYC</b>',
+    'fork-lede':'Same product vision — but the fork yields two entirely different contract stacks and licensing surfaces. Lock this first; everything else is downstream.',
+    'rA-badge':'Route A','rA-h':'Synthetic / Perp (cash-settled)',
+    'rA-sub':'Vault as counterparty; pool holds only USDC, no security token',
+    'rB-badge':'Route B','rB-h':'Spot tokenized stock + KYC',
+    'rB-sub':'Real stock tokens in the pool; transfer-restricted / whitelisted',
+    'cmp-h1':'Dimension','cmp-h2':'Route A · Synthetic / Perp','cmp-h3':'Route B · Spot + KYC',
+    'cmp-r1-d':'What’s in the pool',
+    'cmp-r1-a':'USDC-only vault; LP holds vault shares + trader-PnL exposure',
+    'cmp-r1-b':'Real stock token + USDC inventory; LP holds security-token exposure',
+    'cmp-r2-d':'Transfer limits / KYC',
+    'cmp-r2-a':'USDC unrestricted; pool / LP shares <b>need no</b> issuer whitelist → permissionless LP possible',
+    'cmp-r2-b':'Stock token restricted: pool must be whitelisted, LP shares likely restricted too → <b>LPs need KYC</b>',
+    'cmp-r3-d':'Contract stack &amp; WooFi reuse',
+    'cmp-r3-a':'<b>Build new</b> position + funding + liquidation engine + vault accounting; reuse oracle+caps as mark / risk (gTrade / GMX style)',
+    'cmp-r3-b':'<b>WooPP reused almost as-is</b> + stock defenses + mint/redeem hookup + compliance whitelist',
+    'cmp-r4-d':'Counterparty / solvency / hedge',
+    'cmp-r4-a':'Vault is the counterparty; vault pays when traders win → OI caps + skew funding + insurance fund; hedge net OI skew',
+    'cmp-r4-b':'Always solvent in token terms but bears directional inventory risk (LVR); solvency = oracle correctness + caps; hedge inventory or flatten via mint/redeem',
+    'cmp-r5-d':'Inventory cold-start',
+    'cmp-r5-a':'Only needs USDC — <b>one-sided, easy to bootstrap</b>',
+    'cmp-r5-b':'Must source real stock-token inventory (issuer mint / market) → two-sided, harder cold-start',
+    'cmp-r6-d':'Corporate actions',
+    'cmp-r6-a':'Folded into the oracle price (splits adjust the feed); cash-settled, no real dividends — <b>simpler</b>',
+    'cmp-r6-b':'Issuer handles splits / dividends on the real token; pool must handle rebases / distributions — <b>more complex</b>',
+    'cmp-r7-d':'Regulatory / license / geo',
+    'cmp-r7-a':'<b>It’s a derivative</b>: retail equity perps / CFDs are restricted in the US → offshore + geofence the US; license surface = derivatives / swaps',
+    'cmp-r7-b':'<b>It’s secondary securities trading</b>: touches unregistered exchange / ATS / broker-dealer → needs ATS·BD or rides the issuer’s regime (Reg S / EU) + KYC',
+    'cmp-r8-d':'Composability / permissionless LP',
+    'cmp-r8-a':'LP token = clean USDC yield receipt → <b>highly composable, permissionless LP possible</b>',
+    'cmp-r8-b':'Restricted tokens → limited composability; LP shares may be non-transferable / whitelisted',
+
+    'vA':"<b>Better fit for “anyone permissionlessly LPs for fees.”</b> No security token in the pool, sidesteps transfer limits; USDC-only cold-start; closest to your product vision. Cost: derivatives regulation + geofencing + building a perp engine.",
+    'vB':"<b>Faster to ship, maximizes WooPP reuse.</b> Rides the issuer’s compliance rails, but “permissionless retail LP” is blocked by KYC / whitelist and composability is weak. Fits a “compliant KYC-LP” positioning.",
+    'lean-lab':'Lean',
+    'lean-p':'Your goal — “anyone conveniently provides liquidity for fees” → <b>points strongly to Route A (Synthetic / Perp)</b>. Make it the default unless regulatory appetite mandates the compliant-KYC spot path.',
+
+    'footer-text':'First-principles analysis grounded in this repo’s <code>contracts/spmm/</code> (WooPPV2 / WooracleV2_2 / SwapLib) plus public material (Chainlink / 0x / Gains Network / Ondo / Backed) · 2026-06 · internal discussion draft.'
+  };
+
+  function setLang(lang){
+    document.documentElement.lang = (lang === 'cn') ? 'zh-CN' : 'en';
+    document.body.setAttribute('data-lang', lang);
+    nodes.forEach(function(el){
+      var k = el.dataset.i18n;
+      el.innerHTML = (lang === 'en' && EN[k] != null) ? EN[k] : CN[k];
+    });
+    document.getElementById('btn-cn').classList.toggle('active', lang === 'cn');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    try { localStorage.setItem('woofi-report-lang', lang); } catch (e) {}
+  }
+  (function(){
+    var s = 'cn';
+    try { s = localStorage.getItem('woofi-report-lang') || 'cn'; } catch (e) {}
+    setLang(s);
+  })();
+</script>
+
+</body>
+</html>

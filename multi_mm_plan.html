@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WooFi · Multi-MM &amp; Multi-wooPP Design / 多 MM 与多 wooPP 设计方案</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2330;
+    --border: #2d333b;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #7ee787;
+    --warn: #f0883e;
+    --pink: #ff7b72;
+    --code-bg: #0b0f15;
+    --th-bg: #1f2733;
+    --maxw: 980px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", Helvetica, Arial, sans-serif;
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ---------- top bar ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(13, 17, 23, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
+  .brand span { color: var(--accent); }
+  .toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  .toggle button {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .toggle button.active {
+    background: var(--accent);
+    color: #08111f;
+  }
+
+  /* ---------- layout ---------- */
+  main { max-width: var(--maxw); margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 30px; line-height: 1.3; margin: 8px 0 6px; }
+  h1 .sub { display:block; font-size: 15px; color: var(--muted); font-weight: 500; margin-top: 6px; }
+  h2 {
+    font-size: 22px;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { font-size: 17px; margin: 28px 0 10px; color: var(--accent-2); }
+  p { margin: 12px 0; }
+  a { color: var(--accent); }
+  code {
+    font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    background: var(--panel-2);
+    padding: 1.5px 6px;
+    border-radius: 5px;
+    color: #e6edf3;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 16px 0;
+    line-height: 1.55;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    font-size: 13px;
+    color: #c9d1d9;
+  }
+  .lead {
+    color: var(--muted);
+    font-size: 16px;
+    border-left: 3px solid var(--accent);
+    padding: 4px 0 4px 16px;
+    margin: 18px 0 28px;
+  }
+
+  /* ---------- callouts ---------- */
+  .callout {
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .callout.root { border-left: 4px solid var(--pink); }
+  .callout.tip { border-left: 4px solid var(--accent-2); }
+  .callout.warn { border-left: 4px solid var(--warn); }
+  .callout b { color: #fff; }
+
+  /* ---------- tables ---------- */
+  .tablewrap { overflow-x: auto; margin: 18px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--th-bg); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+  td code { font-size: 12.5px; }
+  .best { color: var(--accent-2); font-weight: 600; }
+
+  ul, ol { margin: 12px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .tag.rec { background: rgba(126,231,135,.15); color: var(--accent-2); border:1px solid rgba(126,231,135,.3); }
+  .tag.mid { background: rgba(240,136,62,.15); color: var(--warn); border:1px solid rgba(240,136,62,.3); }
+  .tag.end { background: rgba(88,166,255,.15); color: var(--accent); border:1px solid rgba(88,166,255,.3); }
+
+  hr { border: 0; border-top: 1px solid var(--border); margin: 40px 0; }
+  .footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+
+  /* ---------- i18n visibility ---------- */
+  body[data-lang="en"] .lang-cn { display: none; }
+  body[data-lang="cn"] .lang-en { display: none; }
+</style>
+</head>
+<body data-lang="cn">
+
+<header>
+  <div class="bar">
+    <div class="brand">WooFi <span>· Multi-MM / Multi-wooPP</span></div>
+    <div class="toggle" role="group" aria-label="language">
+      <button id="btn-cn" onclick="setLang('cn')">中文</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ TITLE ============ -->
+  <div class="lang-cn">
+    <h1>如何让 WooFi 支持多个 MM 做市，以及多个 wooPP
+      <span class="sub">基于 WooPPV2 / WooracleV2_2 / SwapLib / WooRouterV2 源码的架构方案</span>
+    </h1>
+    <p class="lead">多 MM 和多 wooPP 指向<b>同一个根因</b>。本文先钉死耦合点，再给出从"零核心改动"到"终局形态"的分层方案。</p>
+  </div>
+  <div class="lang-en">
+    <h1>Scaling WooFi to Multiple Market Makers &amp; Multiple wooPPs
+      <span class="sub">An architecture plan grounded in WooPPV2 / WooracleV2_2 / SwapLib / WooRouterV2</span>
+    </h1>
+    <p class="lead">Multi-MM and multi-wooPP share <b>one root cause</b>. We first pin down the coupling points, then lay out a layered plan — from "zero core change" to "endgame".</p>
+  </div>
+
+  <!-- ============ SECTION 1 ============ -->
+  <div class="lang-cn"><h2>一、为什么现在只能单 MM / 单 wooPP</h2>
+    <p>WooFi sPMM 的精髓是：<b>预言机里的价格面（price surface）既被 MM 写，也被 pool 在每笔成交时回写。</b> 这让"价格面"成了一个<b>有状态、被订单流驱动、不可共享的单例</b>。</p>
+  </div>
+  <div class="lang-en"><h2>1. Why it is single-MM / single-wooPP today</h2>
+    <p>The heart of WooFi's sPMM: <b>the oracle's price surface is written both by the MM and by the pool on every swap (price walk-back).</b> That makes the price surface a <b>stateful, order-flow-driven, non-shareable singleton</b>.</p>
+  </div>
+
+  <div class="lang-cn">
+  <div class="tablewrap"><table>
+    <thead><tr><th>耦合点</th><th>位置</th><th>后果</th></tr></thead>
+    <tbody>
+      <tr><td><code>mapping(address =&gt; TokenInfo) infos</code> 每个 base 只存<b>一组</b> <code>(price, coeff, spread)</code></td><td><code>WooracleV2_2.sol:74</code></td><td>两个 MM 都走 <code>postState</code> → <b>互相覆盖</b></td></tr>
+      <tr><td><code>uint256 public timestamp</code> 全局一个时间戳</td><td><code>WooracleV2_2.sol:79</code></td><td>无法按 MM / 按 token 区分新鲜度</td></tr>
+      <tr><td><code>address public wooPP</code> 只有<b>一个</b>地址能回写而不顶时间戳</td><td><code>WooracleV2_2.sol:84,97,172</code></td><td>多 pool 共用 oracle 时只有一个"亲儿子"</td></tr>
+      <tr><td>pool 每笔 <code>wooracle.postPrice(base, newPrice)</code> 走 bonding curve</td><td><code>WooPPV2.sol:421,467,516,523</code></td><td>两 pool 共用 oracle → <b>库存走位互相污染</b></td></tr>
+      <tr><td><code>wooracle</code> / <code>quoteToken</code> 都是单例指针</td><td><code>WooPPV2.sol:76,74</code></td><td>pool 与 oracle 1:1 硬绑定</td></tr>
+      <tr><td><code>wooPool</code> 单例 + <code>setPool</code></td><td><code>WooRouterV2.sol:66,225</code></td><td>路由层只认一个池子</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout root"><b>一句话根因：</b>一个"可变、带回写"的价格面，必须<b>恰好属于一个 (MM ⊗ pool) 租户</b>。要扩展，只有两条路 —— 给每个租户<b>独立的价格面</b>，或者<b>砍掉回写耦合</b>（签名报价）。</div>
+  </div>
+
+  <div class="lang-en">
+  <div class="tablewrap"><table>
+    <thead><tr><th>Coupling point</th><th>Location</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td><code>mapping(address =&gt; TokenInfo) infos</code> — only <b>one</b> <code>(price, coeff, spread)</code> per base</td><td><code>WooracleV2_2.sol:74</code></td><td>Two MMs both call <code>postState</code> → <b>overwrite each other</b></td></tr>
+      <tr><td><code>uint256 public timestamp</code> — one global timestamp</td><td><code>WooracleV2_2.sol:79</code></td><td>Cannot track freshness per-MM / per-token</td></tr>
+      <tr><td><code>address public wooPP</code> — only <b>one</b> address may walk-back without bumping the timestamp</td><td><code>WooracleV2_2.sol:84,97,172</code></td><td>If pools share an oracle, only one is the "child"</td></tr>
+      <tr><td>pool calls <code>wooracle.postPrice(base, newPrice)</code> each swap (bonding curve)</td><td><code>WooPPV2.sol:421,467,516,523</code></td><td>Two pools sharing one oracle → <b>inventory walk cross-contamination</b></td></tr>
+      <tr><td><code>wooracle</code> / <code>quoteToken</code> are singleton pointers</td><td><code>WooPPV2.sol:76,74</code></td><td>pool ↔ oracle hard-bound 1:1</td></tr>
+      <tr><td><code>wooPool</code> singleton + <code>setPool</code></td><td><code>WooRouterV2.sol:66,225</code></td><td>Router knows only one pool</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout root"><b>Root cause in one line:</b> a "mutable, walk-back" price surface must belong to <b>exactly one (MM ⊗ pool) tenant</b>. To scale, there are only two paths — give each tenant its <b>own price surface</b>, or <b>remove the walk-back coupling</b> (signed quotes).</div>
+  </div>
+
+  <!-- ============ SECTION 2 ============ -->
+  <div class="lang-cn"><h2>二、多 MM 的三种模型</h2></div>
+  <div class="lang-en"><h2>2. Three models for Multiple MMs</h2></div>
+
+  <!-- M1 -->
+  <div class="lang-cn"><h3>M1 路由聚合 <span class="tag rec">推荐先做</span> —— N×(oracle+pool)，库存隔离</h3>
+    <p>每个 MM 一套独立 <code>WooracleV2_2 + WooPPV2</code>，<b>核心合约一行不改</b>（已审计）。新增一个<b>聚合路由</b>做链上 best-of-N：</p>
+  </div>
+  <div class="lang-en"><h3>M1 — Aggregating Router <span class="tag rec">ship first</span> — N×(oracle+pool), isolated inventory</h3>
+    <p>Each MM gets its own <code>WooracleV2_2 + WooPPV2</code>; the <b>audited core stays untouched</b>. Add an <b>aggregating router</b> that does on-chain best-of-N:</p>
+  </div>
+
+  <pre><code>// WooRouterV3: hybrid — pick pool off-chain, validate on-chain + minOut backstop
+function swap(
+    address fromToken, address toToken, uint256 fromAmount,
+    uint256 minToAmount, address payable to, address rebateTo,
+    address pool                          // best pool selected by off-chain quoting
+) external payable nonReentrant returns (uint256 out) {
+    require(registry.isActivePoolForPair(pool, fromToken, toToken), "!pool");
+    // transfer fromToken -> pool, then IWooPPV2(pool).swap(...)
+    // minToAmount is the safety net: even a stale pool only reverts, funds are safe
+}
+
+// Optional: fully on-chain trustless selection (use when N is small)
+function bestQuote(address fromToken, address toToken, uint256 amt)
+    external view returns (address bestPool, uint256 bestOut)
+{
+    PoolInfo[] memory cs = registry.candidates(_base(fromToken, toToken), quoteToken);
+    for (uint i; i &lt; cs.length; ++i) {
+        // tryQuery does not check reserves / does not revert; stale pool returns 0 and is skipped
+        uint256 o = IWooPPV2(cs[i].pool).tryQuery(fromToken, toToken, amt);
+        if (o &gt; bestOut) { bestOut = o; bestPool = cs[i].pool; }
+    }
+}</code></pre>
+
+  <div class="lang-cn">
+    <ul>
+      <li><b>优点：</b>零核心改动；风险完全隔离（某 MM 报错/跑路只影响自己的池）；加 MM = 注册一个池；天然最优执行。</li>
+      <li><b>缺点：</b>流动性碎片化（每池自筹库存）；链上多池询价有 gas（用"链下询价 + 链上单池执行 + minOut"规避，view 调用免费）。</li>
+    </ul>
+  </div>
+  <div class="lang-en">
+    <ul>
+      <li><b>Pros:</b> zero core change; full risk isolation (an MM failing/rugging only hurts its own pool); adding an MM = register a pool; best execution for free.</li>
+      <li><b>Cons:</b> fragmented liquidity (each pool funds its own inventory); on-chain multi-quote costs gas (mitigate with "off-chain quote + single-pool on-chain execution + minOut"; view calls are free).</li>
+    </ul>
+  </div>
+
+  <!-- M2 -->
+  <div class="lang-cn"><h3>M2 共享库存 + 多报价面 <span class="tag mid">资本效率最优</span> —— 1 pool，N 个 MM price surface</h3>
+    <p>若不想切碎库存、又要让 MM 在<b>同一池真正竞价</b>，就把 oracle 改成<b>按租户命名空间</b>，pool 每笔成交挑最优 MM 的报价：</p>
+  </div>
+  <div class="lang-en"><h3>M2 — Shared inventory + namespaced surfaces <span class="tag mid">best capital efficiency</span> — 1 pool, N MM surfaces</h3>
+    <p>If you don't want to fragment inventory yet want MMs to <b>truly compete inside the same pool</b>, make the oracle <b>tenant-namespaced</b>; the pool picks the best MM quote per swap:</p>
+  </div>
+
+  <pre><code>// Namespaced Wooracle (note: WooracleV2_2 is Ownable & NON-upgradeable -> this is a fresh deploy)
+mapping(address =&gt; mapping(address =&gt; TokenInfo)) public infos; // tenant(MM) =&gt; base =&gt; (p,k,s)
+mapping(address =&gt; uint256) public tsOf;                        // independent timestamp per MM
+mapping(address =&gt; bool)    public isMM;                        // whitelist of allowed posters
+mapping(address =&gt; address) public postbackTenant;             // pool =&gt; which MM surface it walks
+
+function postState(address base, uint128 p, uint64 s, uint64 k) external {
+    require(isMM[msg.sender], "!mm");
+    _setState(msg.sender, base, p, s, k);   // write own namespace, no overwrite
+    tsOf[msg.sender] = block.timestamp;
+}
+function state(address tenant, address base) public view returns (State memory) { /* ... */ }</code></pre>
+
+  <div class="lang-cn"><p>pool 侧（<code>_sellBase</code> 内）选最优 MM 并<b>只回写赢家的价格面</b>：</p></div>
+  <div class="lang-en"><p>Pool side (inside <code>_sellBase</code>) selects the best MM and <b>walks back only the winner's surface</b>:</p></div>
+
+  <pre><code>address[] memory mms = oracle.activeMMs(baseToken);
+uint256 best; address win; uint256 winNewPrice;
+for (uint i; i &lt; mms.length; ++i) {
+    State memory st = oracle.state(mms[i], baseToken);
+    if (!st.woFeasible) continue;
+    (uint256 q, uint256 np) = SwapLib.calcQuoteAmountSellBase(/* ... */, st);
+    if (q &gt; best) { best = q; win = mms[i]; winNewPrice = np; }
+}
+require(win != address(0), "no feasible mm");
+oracle.postPrice(win, baseToken, winNewPrice); // walk applies only to the winning MM surface</code></pre>
+
+  <div class="lang-cn">
+    <ul>
+      <li><b>优点：</b>库存不碎、资本效率最高，MM 逐笔竞价，用户拿到 N 家最优价。</li>
+      <li><b>缺点：</b>动到<b>已审计的热路径</b>（<code>SwapLib</code> 要加 <code>tenant</code> 参数、<code>WooPPV2</code> 要加 <code>mmTenant</code>/选池循环），必须重审；逐笔循环有 gas（用 maxGamma/maxNotional 限注，MM 数量控制在个位数）。</li>
+    </ul>
+    <div class="callout tip"><b>一个要拍板的语义：</b>回写走位只施加到"赢家"面（上面写法），其余 MM 靠自己高频重报刷新 —— 这是最简洁且正确的做法，因为走位代表的是"这家 MM 报的价导致的库存冲击"。</div>
+  </div>
+  <div class="lang-en">
+    <ul>
+      <li><b>Pros:</b> inventory stays whole, top capital efficiency, MMs compete per-swap, user gets the best of N.</li>
+      <li><b>Cons:</b> touches the <b>audited hot path</b> (<code>SwapLib</code> gains a <code>tenant</code> param; <code>WooPPV2</code> gains <code>mmTenant</code> / selection loop) → must re-audit; per-swap loop costs gas (cap notional with maxGamma/maxNotional, keep MM count in single digits).</li>
+    </ul>
+    <div class="callout tip"><b>One semantic to decide:</b> the walk-back applies only to the "winner" surface (as written above); other MMs refresh via their own high-frequency re-posting — the simplest correct choice, since the walk represents "the inventory impact caused by the quote that MM gave."</div>
+  </div>
+
+  <!-- M3 -->
+  <div class="lang-cn"><h3>M3 签名报价 RFQ <span class="tag end">终局，可选</span></h3>
+    <p>MM 用 EIP-712 <b>链下签名报价</b>，pool 校验签名 + 过期 + nonce 后从库存成交。<b>彻底砍掉链上回写耦合</b>，多 MM 天然支持，逐笔选最优签名即可。代价是改协议形态（需要一次链下询价 RTT、nonce/过期管理、last-look / MEV 考量）。作为方向写在路线图里，不建议第一步做。</p>
+  </div>
+  <div class="lang-en"><h3>M3 — Signed-quote RFQ <span class="tag end">endgame, optional</span></h3>
+    <p>MMs sign quotes off-chain via EIP-712; the pool verifies signature + expiry + nonce, then fills from inventory. This <b>removes the on-chain walk-back coupling entirely</b>, supports multiple MMs natively, and you just pick the best signed quote per swap. The cost is a change in protocol shape (an off-chain quoting RTT, nonce/expiry management, last-look / MEV considerations). Keep it on the roadmap, not as step one.</p>
+  </div>
+
+  <!-- ============ SECTION 3 ============ -->
+  <div class="lang-cn"><h2>三、多 wooPP 的基建：Factory + Registry</h2>
+    <p>（与上面正交，三种模型都能复用）"多 wooPP" 的真实价值是<b>隔离维度</b>：按 quoteToken（USDC 池 / USDT 池 / ETH 计价池）、按风险层（蓝筹 vs 长尾）、按链、按 MM。落地两个合约：</p>
+    <p><b>1) Beacon 代理工厂</b>（所有池共享一份可升级实现，这是"一套代码、多池"的正确姿势，优于直接 <code>Clones</code>）：</p>
+  </div>
+  <div class="lang-en"><h2>3. Multi-wooPP infrastructure: Factory + Registry</h2>
+    <p>(Orthogonal to the above — reusable by all three models.) The real value of "multi-wooPP" is <b>isolation axes</b>: by quoteToken (USDC pool / USDT pool / ETH-quote pool), by risk tier (blue-chip vs long-tail), by chain, by MM. Two contracts deliver it:</p>
+    <p><b>1) Beacon-proxy Factory</b> (all pools share one upgradeable implementation — the correct pattern for "one codebase, many pools," better than plain <code>Clones</code>):</p>
+  </div>
+
+  <pre><code>contract WooPoolFactory is Ownable {
+    UpgradeableBeacon public immutable beacon;   // points to WooPPV2 impl, unified upgrades
+    WooPoolRegistry   public immutable registry;
+
+    function createPool(address quoteToken, address oracle, address mm, address feeAddr)
+        external onlyOwner returns (address pool)
+    {
+        pool = address(new BeaconProxy(address(beacon), ""));
+        WooPPV2(pool).initialize(address(this), quoteToken, oracle, feeAddr);
+        WooPPV2(pool).setUserPermission(mm, true, false, true); // mm is admin of its own pool
+        IWooracleV2_2(oracle).setWooPP(pool);                   // bind walk-back tenant (M1: 1:1)
+        registry.registerPool(pool, oracle, mm, quoteToken);
+    }
+}</code></pre>
+
+  <div class="lang-cn"><p><b>2) 注册表</b>（路由按 pair 找候选池，并管 active/pause）：</p></div>
+  <div class="lang-en"><p><b>2) Registry</b> (router finds candidate pools by pair, and manages active/pause):</p></div>
+
+  <pre><code>struct PoolInfo { address pool; address oracle; address mm; address quoteToken; bool active; }
+
+contract WooPoolRegistry is Ownable {
+    PoolInfo[] public pools;
+    mapping(address =&gt; mapping(address =&gt; uint256[])) public poolsForPair; // base =&gt; quote =&gt; ids
+    function candidates(address base, address quote) external view returns (PoolInfo[] memory);
+    function setActive(uint256 id, bool active) external; // owner or that pool's mm
+}</code></pre>
+
+  <div class="lang-cn">
+    <p><b>多池下必须守住的不变量</b>（最容易出事的地方）：</p>
+    <ol>
+      <li><b>一个可变价格面只能有一个回写租户：</b>M1 下每个 oracle 必须 <code>setWooPP(自己的池)</code>；绝不让两个会回写的池共用一个未命名空间的 oracle，否则库存走位互污。</li>
+      <li>路由进池前用 <code>tryQuery</code>/<code>query</code> 探活，stale/越界池靠 <code>woFeasible</code> + <code>priceRanges</code> 自然 revert 或返回 0，被跳过。</li>
+      <li><code>maxNotionalSwap</code> / <code>maxGamma</code> / <code>capBal</code> 逐池逐 token 配置，<b>每池独立限注</b>。</li>
+      <li>Fee / Rebate / 访问控制本就是 per-pool（<code>WooPPV2.sol:68,84,294</code>），无需动。</li>
+    </ol>
+  </div>
+  <div class="lang-en">
+    <p><b>Invariants you must hold across pools</b> (the most failure-prone spots):</p>
+    <ol>
+      <li><b>A mutable price surface may have exactly one walk-back tenant:</b> in M1 every oracle must <code>setWooPP(itsOwnPool)</code>; never let two walking pools share one non-namespaced oracle, or their inventory walks cross-contaminate.</li>
+      <li>Probe pools with <code>tryQuery</code>/<code>query</code> before routing; stale/out-of-bound pools revert or return 0 naturally via <code>woFeasible</code> + <code>priceRanges</code> and get skipped.</li>
+      <li><code>maxNotionalSwap</code> / <code>maxGamma</code> / <code>capBal</code> configured per pool per token — <b>per-pool position limits</b>.</li>
+      <li>Fee / Rebate / access control are already per-pool (<code>WooPPV2.sol:68,84,294</code>) — no change needed.</li>
+    </ol>
+  </div>
+
+  <!-- ============ SECTION 4 ============ -->
+  <div class="lang-cn"><h2>四、安全与迁移清单</h2>
+    <ul>
+      <li><b>WooPPV2 可升级</b>（<code>OwnableUpgradeable</code>）：M2 给它加 <code>mmTenant</code>/选池逻辑，<b>追加在 <code>feeRateMultipliers</code> 之后</b>即为安全的 append-only 升级。</li>
+      <li><b>WooracleV2_2 不可升级</b>（<code>Ownable</code>，<code>WooracleV2_2.sol:53</code>）：任何命名空间化都是<b>全新部署 + 重新指向 + 重灌 CL 配置与 guardian 价格区间</b>，不能原地升级 —— 这点必须在排期里写清。</li>
+      <li><b>回写鉴权：</b>M1 用 <code>setWooPP</code>；M2 用 <code>postbackTenant[pool]</code> 取代单例 <code>wooPP</code>。</li>
+      <li><b>重入：</b>池级 <code>swap</code> 已 <code>nonReentrant</code>，聚合路由再加一层；跨池多跳（base1→quoteA→base2）要在 router 层守护。</li>
+      <li><b>价格区间 guardian</b>（<code>priceRanges</code>）：CL 是客观值，按 base 全局共享即可，不必按 MM 拆。</li>
+      <li><b>MEV：</b>池变多 = 价格面变多，<code>maxGasPrice</code> + bound 校验务必每个 oracle 都配齐。</li>
+    </ul>
+  </div>
+  <div class="lang-en"><h2>4. Security &amp; migration checklist</h2>
+    <ul>
+      <li><b>WooPPV2 is upgradeable</b> (<code>OwnableUpgradeable</code>): in M2, adding <code>mmTenant</code> / selection logic <b>appended after <code>feeRateMultipliers</code></b> is a safe append-only upgrade.</li>
+      <li><b>WooracleV2_2 is NOT upgradeable</b> (<code>Ownable</code>, <code>WooracleV2_2.sol:53</code>): any namespacing is a <b>fresh deploy + re-point + re-seed CL config and guardian price ranges</b>, not an in-place upgrade — call this out in the schedule.</li>
+      <li><b>Walk-back authorization:</b> M1 uses <code>setWooPP</code>; M2 replaces the singleton <code>wooPP</code> with <code>postbackTenant[pool]</code>.</li>
+      <li><b>Reentrancy:</b> pool-level <code>swap</code> is already <code>nonReentrant</code>; add another layer at the aggregating router; guard cross-pool multi-hop (base1→quoteA→base2) at router level.</li>
+      <li><b>Guardian price ranges</b> (<code>priceRanges</code>): Chainlink is objective, so keep them global per base — no need to split per MM.</li>
+      <li><b>MEV:</b> more pools = more surfaces; make sure <code>maxGasPrice</code> + bound checks are configured on every oracle.</li>
+    </ul>
+  </div>
+
+  <!-- ============ SECTION 5 ============ -->
+  <div class="lang-cn"><h2>五、结论与建议路线</h2></div>
+  <div class="lang-en"><h2>5. Conclusion &amp; recommended roadmap</h2></div>
+
+  <div class="lang-cn">
+  <div class="tablewrap"><table>
+    <thead><tr><th>维度</th><th>M1 路由聚合</th><th>M2 共享库存 + 命名空间 oracle</th><th>M3 签名 RFQ</th></tr></thead>
+    <tbody>
+      <tr><td>核心改动</td><td class="best">几乎零（只加外围）</td><td>重（动审计热路径 + 换 oracle）</td><td>很重（换协议形态）</td></tr>
+      <tr><td>库存效率</td><td>碎片化</td><td class="best">最优</td><td>最优</td></tr>
+      <tr><td>MM 竞价粒度</td><td>逐笔选池</td><td class="best">逐笔选报价</td><td>逐笔选签名</td></tr>
+      <tr><td>风险隔离</td><td class="best">最强（MM 故障只伤自己池）</td><td>中（共享库存）</td><td>中</td></tr>
+      <tr><td>上线速度</td><td class="best">周级</td><td>月级 + 重审</td><td>季度级</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><b>建议（分三步走）：</b></p>
+  <ol>
+    <li><b>Phase 1（先上）：</b><code>WooPoolRegistry</code> + <code>WooPoolFactory(BeaconProxy)</code> + <code>WooRouterV3</code> 聚合路由，第二个 MM 以独立 <code>(oracle, pool)</code> 接入。<b>一次性同时拿下"多 MM"和"多 wooPP"，且不碰已审计核心</b> —— ROI 最高的一步。</li>
+    <li><b>Phase 2（看资本效率诉求再上）：</b>命名空间化 oracle + 共享库存池（M2），让 MM 在同一池真正竞价，重审热路径后迁移。</li>
+    <li><b>Phase 3（可选终局）：</b>签名报价 RFQ，拿到逐笔竞争 + 免 gas 报价更新。</li>
+  </ol>
+  </div>
+
+  <div class="lang-en">
+  <div class="tablewrap"><table>
+    <thead><tr><th>Dimension</th><th>M1 Aggregating Router</th><th>M2 Shared inventory + namespaced oracle</th><th>M3 Signed RFQ</th></tr></thead>
+    <tbody>
+      <tr><td>Core change</td><td class="best">Near-zero (peripherals only)</td><td>Heavy (audited hot path + new oracle)</td><td>Very heavy (new protocol shape)</td></tr>
+      <tr><td>Inventory efficiency</td><td>Fragmented</td><td class="best">Best</td><td>Best</td></tr>
+      <tr><td>MM competition granularity</td><td>Per-swap pool pick</td><td class="best">Per-swap quote pick</td><td>Per-swap signature pick</td></tr>
+      <tr><td>Risk isolation</td><td class="best">Strongest (MM failure hurts only its pool)</td><td>Medium (shared inventory)</td><td>Medium</td></tr>
+      <tr><td>Time to ship</td><td class="best">Weeks</td><td>Months + re-audit</td><td>A quarter+</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><b>Recommendation (three phases):</b></p>
+  <ol>
+    <li><b>Phase 1 (ship now):</b> <code>WooPoolRegistry</code> + <code>WooPoolFactory(BeaconProxy)</code> + <code>WooRouterV3</code> aggregating router; onboard a 2nd MM as an independent <code>(oracle, pool)</code>. <b>Delivers both "multi-MM" and "multi-wooPP" at once, without touching the audited core</b> — the highest-ROI step.</li>
+    <li><b>Phase 2 (when capital efficiency matters):</b> namespaced oracle + shared-inventory pool (M2), letting MMs truly compete in one pool; migrate after re-auditing the hot path.</li>
+    <li><b>Phase 3 (optional endgame):</b> signed-quote RFQ for per-swap competition + gasless price updates.</li>
+  </ol>
+  </div>
+
+  <hr />
+  <div class="footer lang-cn">基于本仓 <code>contracts/spmm/</code>、<code>contracts/swap/</code>、<code>contracts/libraries/spmm/</code> 源码整理。代码骨架为设计示意，落地实现需补全 decimals/精度、错误处理与测试。</div>
+  <div class="footer lang-en">Compiled from this repo's <code>contracts/spmm/</code>, <code>contracts/swap/</code>, <code>contracts/libraries/spmm/</code>. Code sketches are illustrative; production implementation needs full decimals/precision handling, error handling, and tests.</div>
+
+</main>
+
+<script>
+  function setLang(lang) {
+    document.body.setAttribute('data-lang', lang);
+    document.documentElement.lang = (lang === 'cn') ? 'zh-CN' : 'en';
+    document.getElementById('btn-cn').classList.toggle('active', lang === 'cn');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    try { localStorage.setItem('woofi-plan-lang', lang); } catch (e) {}
+  }
+  (function () {
+    var saved = 'cn';
+    try { saved = localStorage.getItem('woofi-plan-lang') || 'cn'; } catch (e) {}
+    setLang(saved);
+  })();
+</script>
+
+</body>
+</html>
